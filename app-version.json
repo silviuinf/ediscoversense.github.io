@@ -2,7 +2,7 @@
   "versionCode": 15,
   "versionName": "1.0.15",
   "notes": {
-    "ro": "sectiune Educatie actualizata. buton filtru farmacii.homeopate.",
-    "en": "Education section updated. Filter button for homeopathic pharmacies."
+    "ro": "filtru farmacii.homeopate. export lista favorite.",
+    "en": "Filter homeopathic pharmacies. Export favorites list."
   }
 }
