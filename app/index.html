@@ -1,0 +1,1038 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="eDiscoverSense">
+<meta name="theme-color" content="#f3f7f6">
+<title>eDiscoverSense</title>
+<script>/* tema aleasă cu butonul ☾ se aplică înainte de desenarea paginii (fără clipire) */
+try { const t = localStorage.getItem('ls_theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<style>
+:root{
+  --bg:#f3f7f6; --surface:#ffffff; --surface-2:#eef2f1; --text:#18202b; --muted:#5d6878;
+  --border:#d6dfdc; --accent-2:#1f6fd6; --head-bg:#f3f7f6; --head-fg:#00695c;
+  --radius:14px; --shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.06);
+  --g-educatie:#ede3f7; --g-educatie-a:#6a1b9a;
+  --g-sanatate:#fde2e4; --g-sanatate-a:#c62828;
+  --g-natura:#cfe9cf; --g-natura-a:#1b6b2a;
+  --g-util:#e6e9ee; --g-util-a:#37474f;
+  --g-salvate:#fff3cd; --g-salvate-a:#8a6d00;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f141b; --surface:#18202b; --surface-2:#212b38; --text:#e7ecf2; --muted:#9aa6b6; --border:#2c3846;
+    --accent-2:#6aa1ff; --head-bg:#0f141b; --head-fg:#4fd1b5; --shadow:none;
+    --g-educatie:#2e1d3d; --g-educatie-a:#cf9cf0;
+    --g-sanatate:#3a1c1f; --g-sanatate-a:#ff8a8a; --g-natura:#16301a; --g-natura-a:#7fd38a; --g-util:#262d36; --g-util-a:#b0bec5;
+    --g-salvate:#3d3118; --g-salvate-a:#f0c75e;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --surface:#18202b; --surface-2:#212b38; --text:#e7ecf2; --muted:#9aa6b6; --border:#2c3846;
+  --accent-2:#6aa1ff; --head-bg:#0f141b; --head-fg:#4fd1b5; --shadow:none;
+  --g-educatie:#2e1d3d; --g-educatie-a:#cf9cf0;
+  --g-sanatate:#3a1c1f; --g-sanatate-a:#ff8a8a; --g-natura:#16301a; --g-natura-a:#7fd38a; --g-util:#262d36; --g-util-a:#b0bec5;
+  --g-salvate:#3d3118; --g-salvate-a:#f0c75e;
+}
+[data-group="educatie"]{--gc:var(--g-educatie);--ga:var(--g-educatie-a)}
+[data-group="sanatate"]{--gc:var(--g-sanatate);--ga:var(--g-sanatate-a)}
+[data-group="natura"]{--gc:var(--g-natura);--ga:var(--g-natura-a)}
+[data-group="util"]{--gc:var(--g-util);--ga:var(--g-util-a)}
+[data-group="salvate"]{--gc:var(--g-salvate);--ga:var(--g-salvate-a)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:10;background:var(--head-bg);color:var(--head-fg);padding-top:calc(env(safe-area-inset-top) + 2lh)}   /* două rânduri libere deasupra titlului */
+.appbar{display:flex;align-items:center;gap:10px;padding:0 16px 2px}
+.appbar .titles{flex:1;min-width:0}
+.appbar h1{font-size:19px;margin:0;font-weight:650;line-height:1.2;display:flex;align-items:center;gap:8px}
+.appbar h1 .app-ic{flex:none;width:32px;height:32px;display:block}   /* sigla eDiscoverSense (icon/logo-1024.png) */
+.subline{font-size:12.5px;opacity:.85;padding:0 16px 6px;color:var(--head-fg)}
+.lang{flex:none;display:inline-flex;align-items:center;gap:2px;border:1px solid var(--head-fg);border-radius:999px;background:none;cursor:pointer;font:inherit;padding:3px 6px 3px 10px;color:var(--head-fg);font-size:12px;font-weight:700;letter-spacing:.3px}
+.lang svg{width:14px;height:14px}
+.langwrap{position:relative;flex:none}
+.lang-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:1200;list-style:none;margin:0;padding:6px;min-width:150px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.2)}
+.lang-menu[hidden]{display:none}
+.lang-menu button{width:100%;display:flex;gap:10px;align-items:center;appearance:none;border:0;background:none;color:inherit;font:inherit;font-size:14px;text-align:left;padding:8px 10px;border-radius:8px;cursor:pointer}
+.lang-menu button:hover{background:var(--surface-2)}
+.lang-menu button[aria-selected="true"]{background:var(--head-fg);color:var(--head-bg)}
+.lang-menu b{min-width:24px}
+.icon-btn{flex:none;appearance:none;border:0;background:none;color:var(--head-fg);padding:2px;cursor:pointer;display:grid;place-items:center}
+.icon-btn svg{width:24px;height:24px}
+/* bara de navigare de jos: grupurile (ca într-o aplicație Android) */
+.groups{position:fixed;left:0;right:0;bottom:var(--ad-h,0px);z-index:20;display:flex;justify-content:space-around;gap:2px;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -2px 12px rgba(0,0,0,.06)}
+.group{flex:1 1 0;min-width:0;appearance:none;border:0;background:none;color:var(--muted);font:inherit;font-weight:600;font-size:10.5px;line-height:1.1;padding:2px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;white-space:nowrap}
+.group .gpill{display:grid;place-items:center;width:52px;height:30px;border-radius:999px;transition:background .15s}
+.group svg{width:21px;height:21px}
+.group[aria-selected="true"]{color:var(--ga)}
+.group[aria-selected="true"] .gpill{background:var(--gc)}
+.group.fab{color:#c62828}
+.group.fab .gpill{width:54px;height:54px;border-radius:50%;background:#c62828;color:#fff;margin-top:-26px;border:4px solid var(--surface);box-shadow:0 4px 12px rgba(198,40,40,.35)}
+.group.fab[aria-selected="true"] .gpill{background:#c62828}
+.group span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* categoriile grupului: pastile derulabile sub antet */
+.gbar{padding:4px 0 10px}
+.subnav{display:flex;flex-direction:column;gap:6px;padding:0 12px}
+.subnav-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}   /* câte 4 categorii pe rând (implicit) */
+.tab{min-width:0;appearance:none;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-weight:600;font-size:11.5px;line-height:1.15;padding:7px 3px 6px;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center}
+.tab span{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.tab svg{width:19px;height:19px;flex:none;color:var(--ga)}
+.tab[aria-selected="true"]{background:var(--ga);border-color:var(--ga);color:#fff}
+.tab[aria-selected="true"] svg{color:#fff}
+main{max-width:760px;margin:0 auto;padding:6px 16px 4px}
+/* harta */
+.svcmap{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:6px;margin:0 auto 4px;width:60%;max-width:420px;box-shadow:var(--shadow)}
+.svcmap svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.svcmap path[data-code]{fill:#dde2e8 !important;stroke:#fff !important;stroke-width:.4 !important;cursor:pointer}
+.svcmap path:not([data-code]){pointer-events:none}
+.svcmap path.in{fill:color-mix(in srgb,var(--ga) 28%,#fff) !important}
+.svcmap path.sel{fill:var(--ga) !important;opacity:.75}
+.svcmap path:hover{filter:brightness(.93)}
+.svcmap circle{fill:var(--ga);stroke:#fff;pointer-events:none}
+.svcmap circle.me{fill:#1f6fd6;stroke:#fff}
+.svcmap .maptools{position:absolute;top:10px;right:10px}
+.svcmap .maptools button,.svcmap button.m-homeo{appearance:none;font:inherit;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:50%;width:28px;height:28px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.svcmap .maptools button svg,.svcmap button.m-homeo svg{width:16px;height:16px}
+.svcmap .maptools button img.ro-ic{width:19px;height:14px;object-fit:contain}
+.svcmap button.m-homeo{position:absolute;top:10px;left:10px;display:none;color:#2e9e6b;border-color:#2e9e6b}
+.svcmap button.m-homeo.on{background:#2e9e6b;color:#fff;border-color:#2e9e6b}
+.svcmap .maplabel{position:absolute;left:12px;bottom:8px;font-size:12px;font-weight:700;color:var(--ga)}
+.svcmap .maptip{position:absolute;display:none;pointer-events:none;z-index:5;background:#333;color:#fff;padding:5px 9px;border-radius:6px;font-size:12px;line-height:1.35;white-space:nowrap}
+.svcmap .maptip small{display:block;opacity:.8}
+.mapsrc{font-size:10.5px;color:var(--muted);text-align:right;margin:0 4px 8px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .svcmap path[data-code]{fill:#2f3a48 !important;stroke:#18202b !important} :root:not([data-theme="light"]) .svcmap path.in{fill:color-mix(in srgb,var(--ga) 35%,#18202b) !important}}
+:root[data-theme="dark"] .svcmap path[data-code]{fill:#2f3a48 !important;stroke:#18202b !important}
+:root[data-theme="dark"] .svcmap path.in{fill:color-mix(in srgb,var(--ga) 35%,#18202b) !important}
+/* căutare */
+.near{display:flex;gap:10px;align-items:center;margin:0 0 10px}
+.search{margin-bottom:10px}
+.near button{appearance:none;font:inherit;font-size:15px;font-weight:700;border:0;color:#fff;background:var(--ga);border-radius:999px;padding:12px 20px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 3px 10px color-mix(in srgb,var(--ga) 35%,transparent)}
+.near button svg{width:18px;height:18px}
+.near button[aria-pressed="true"]{background:var(--gc);color:var(--ga);box-shadow:inset 0 0 0 2px var(--ga)}
+/* Lângă mine + județ + localitate pe același rând */
+.toolrow{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;margin-bottom:8px}
+.toolrow select{width:100%;min-width:0;font:inherit;font-size:13px;padding:10px 4px 10px 8px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);text-overflow:ellipsis}
+.toolrow select:disabled{opacity:.55}
+#near-btn{appearance:none;font:inherit;font-size:13px;font-weight:700;border:0;color:#fff;background:var(--ga);border-radius:50%;width:44px;height:44px;padding:0;justify-content:center;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;box-shadow:0 3px 10px color-mix(in srgb,var(--ga) 35%,transparent)}
+#near-btn svg{width:22px;height:22px}
+#near-btn[aria-pressed="true"]{background:var(--gc);color:var(--ga);box-shadow:inset 0 0 0 2px var(--ga)}
+#near-msg{font-size:12px;color:var(--muted);margin:-2px 4px 8px}
+#near-msg:empty{display:none}   /* fără mesaj: harta urcă imediat sub rând */
+#dataToast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translate(-50%,18px);z-index:40;
+  max-width:88vw;padding:10px 16px;border-radius:999px;background:var(--surface);color:var(--text);border:1px solid var(--border);
+  box-shadow:0 4px 16px rgba(16,24,40,.18);font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#dataToast.show{opacity:1;transform:translate(-50%,0)}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.filters select{width:100%;font:inherit;font-size:14px;padding:11px 10px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text)}
+.filters select:disabled{opacity:.55}
+.search{position:relative;margin-bottom:10px}
+.search input{width:100%;font:inherit;font-size:16px;padding:13px 16px 13px 46px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);outline:none;box-shadow:var(--shadow)}
+.search input:focus{border-color:var(--ga)}
+.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+.fav-actions{margin:0 0 8px}
+.fav-actions .btn-share{appearance:none;font:inherit;font-size:13.5px;font-weight:700;border:0;color:#fff;background:var(--ga);border-radius:999px;padding:9px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.fav-actions .btn-share svg{width:16px;height:16px}
+.count{font-size:12.5px;color:var(--muted);margin:0 2px 6px}
+.list{list-style:none;margin:0;padding:6px;display:flex;flex-direction:column;gap:4px;max-height:266px;overflow-y:auto;overscroll-behavior:contain;background:var(--surface-2);border:1px solid var(--border);border-radius:18px}   /* casetă cu 6 rânduri (6 × 38,6 px + spațiere); derularea se face în ea */
+.item{flex:none;display:flex;align-items:center;gap:9px;padding:3px 8px;border-radius:10px;cursor:pointer;background:var(--surface);border:1px solid var(--border)}
+.item::after{content:'';flex:none;width:7px;height:7px;border-right:2px solid var(--muted);border-top:2px solid var(--muted);transform:rotate(45deg);opacity:.6;margin-right:4px}
+.item.msg::after{display:none}
+.item.msg{background:none;border:0;box-shadow:none;justify-content:center}
+.item:active{transform:scale(.99)}
+.item[aria-selected="true"]{background:color-mix(in srgb,var(--ga) 16%,var(--surface))}
+.item>div:nth-child(2){min-width:0;flex:1}
+.item .name{font-size:13.5px;line-height:1.25;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .sub{font-size:11px;line-height:1.25;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item.msg{cursor:default}
+.swipe{position:relative;border-radius:10px;background:#c62828;touch-action:pan-y}
+.swipe .item{position:relative;z-index:1}
+.swipe-del{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:#fff;font-weight:700;font-size:12.5px;opacity:.75}
+.swipe.armed .swipe-del{opacity:1}
+.swipe.armed{background:#b71c1c}
+.fav-btn{flex:none;appearance:none;border:0;background:none;padding:4px;margin:-4px -2px -4px 0;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+.fav-btn svg{width:18px;height:18px;display:block}
+.fav-btn.on{color:#dba400}
+.fav-row{flex-basis:100%;display:flex;justify-content:flex-end}
+.dhead .fav-btn{display:inline-flex;padding:8px 14px;border-radius:999px;background:#fdf1de;color:#7a4c08;font:inherit;font-size:13px;font-weight:700}
+.dhead .fav-btn.on{background:#e0a100;color:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .dhead .fav-btn{background:#3a2f12;color:#ffcc55}}
+:root[data-theme="dark"] .dhead .fav-btn{background:#3a2f12;color:#ffcc55}
+.cat-ic{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--gc);color:var(--ga)}
+.cat-ic svg{width:17px;height:17px}
+.dist{font-size:12px;font-weight:700;color:var(--ga);white-space:nowrap}
+.sheet-bg{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet-bg.open{opacity:1;pointer-events:auto}
+.detail{position:fixed;left:0;right:0;bottom:0;z-index:31;max-width:760px;margin:0 auto;max-height:82vh;overflow-y:auto;background:var(--surface);border-radius:22px 22px 0 0;padding:8px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25);transform:translateY(105%);transition:transform .25s ease}
+.detail.open{transform:none}
+.detail .grip{width:40px;height:5px;border-radius:999px;background:var(--border);margin:4px auto 12px}
+.detail .close-x{position:absolute;top:10px;right:12px;appearance:none;border:0;background:var(--surface-2);color:var(--text);width:34px;height:34px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer}
+.dhead{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:12px}
+.dhead .cat-ic{width:64px;height:64px;border-radius:16px}
+.dhead .cat-ic svg{width:34px;height:34px}
+.dhead h2{margin:0;font-size:20px;line-height:1.25}
+.dhead .meta{color:var(--muted);font-size:13px}
+.detail h3{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:14px 0 4px}
+.detail p{margin:0 0 6px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.actions a{text-decoration:none;font-weight:700;font-size:15px;padding:12px 18px;border-radius:999px;background:var(--surface-2);color:var(--ga)}
+.actions a:first-child{background:var(--ga);color:#fff}
+.srcnote{font-size:11.5px;color:var(--muted);margin-top:10px}
+.srcnote a{color:inherit}
+footer{text-align:center;font-size:12px;color:var(--muted);padding:4px 16px calc(84px + var(--ad-h,0px) + env(safe-area-inset-bottom))}   /* imediat sub „Date actualizate”; dedesubt, loc pentru bara de jos (+ banner) */
+/* ⓘ Informații */
+#about{border:0;border-radius:var(--radius);padding:0;width:min(560px,92vw);max-height:86vh;background:var(--surface);color:var(--text);box-shadow:0 12px 40px rgba(0,0,0,.25)}
+#about::backdrop{background:rgba(0,0,0,.45)}
+#about .about-body{padding:18px 20px 6px;overflow:auto;max-height:calc(86vh - 64px)}
+#about h2{margin:0 0 2px;color:var(--head-fg)} #about h3{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin:16px 0 6px}
+#about p,#about li{font-size:14px;line-height:1.5;margin:0 0 6px} #about ul{padding-left:18px;margin:0}
+#about .ver{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+#about .about-contact{margin:10px 0 0} #about .about-contact a{color:var(--head-fg);font-weight:600}
+#about .about-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+#about .about-actions a,#about .about-actions button{appearance:none;font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--border);background:var(--surface-2);color:var(--text);border-radius:999px;padding:7px 14px;cursor:pointer;text-decoration:none}
+#about .about-close{display:block;width:calc(100% - 40px);margin:6px 20px 16px;appearance:none;font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px;background:var(--head-fg);color:#fff;cursor:pointer}
+
+  /* tema întunecată: text închis pe butoanele deschise (fundal colorat deschis), ca să se citească */
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .tab[aria-selected="true"], :root:not([data-theme="light"]) .tab[aria-selected="true"] svg, :root:not([data-theme="light"]) #near-btn[aria-pressed="false"], :root:not([data-theme="light"]) .actions a:first-child, :root:not([data-theme="light"]) .fav-actions .btn-share, :root:not([data-theme="light"]) #about .about-close{color:#10161d !important} }
+  :root[data-theme="dark"] .tab[aria-selected="true"], :root[data-theme="dark"] .tab[aria-selected="true"] svg, :root[data-theme="dark"] #near-btn[aria-pressed="false"], :root[data-theme="dark"] .actions a:first-child, :root[data-theme="dark"] .fav-actions .btn-share, :root[data-theme="dark"] #about .about-close{color:#10161d !important}
+
+  /* tema întunecată: textul alb (2026-10-29) */
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--muted:#e8edf3} :root:not([data-theme="light"]) header h1 span, :root:not([data-theme="light"]) #lang-code, :root:not([data-theme="light"]) header .subline, :root:not([data-theme="light"]) .group>span:last-child, :root:not([data-theme="light"]) .sub, :root:not([data-theme="light"]) .meta, :root:not([data-theme="light"]) .count, :root:not([data-theme="light"]) .mapsrc, :root:not([data-theme="light"]) .srcnote, :root:not([data-theme="light"]) .srcnote a, :root:not([data-theme="light"]) footer, :root:not([data-theme="light"]) #detail h2, :root:not([data-theme="light"]) #detail h3, :root:not([data-theme="light"]) #detail a, :root:not([data-theme="light"]) #about h2, :root:not([data-theme="light"]) #about h3, :root:not([data-theme="light"]) #about a, :root:not([data-theme="light"]) #about .ver{color:#fff !important} }
+  :root[data-theme="dark"]{--muted:#e8edf3} :root[data-theme="dark"] header h1 span, :root[data-theme="dark"] #lang-code, :root[data-theme="dark"] header .subline, :root[data-theme="dark"] .group>span:last-child, :root[data-theme="dark"] .sub, :root[data-theme="dark"] .meta, :root[data-theme="dark"] .count, :root[data-theme="dark"] .mapsrc, :root[data-theme="dark"] .srcnote, :root[data-theme="dark"] .srcnote a, :root[data-theme="dark"] footer, :root[data-theme="dark"] #detail h2, :root[data-theme="dark"] #detail h3, :root[data-theme="dark"] #detail a, :root[data-theme="dark"] #about h2, :root[data-theme="dark"] #about h3, :root[data-theme="dark"] #about a, :root[data-theme="dark"] #about .ver{color:#fff !important}
+</style>
+</head>
+<body>
+<div id="dataToast" role="status" aria-live="polite"></div>
+<header>
+  <div class="appbar">
+    <div class="titles"><h1><img class="app-ic" alt="" src="data:image/webp;base64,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"><span data-i18n="app_title">eDiscoverSense</span></h1></div>
+    <div class="langwrap"><button class="lang" id="lang" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Limba / Language"><span id="lang-code">RO</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><ul class="lang-menu" id="lang-menu" role="listbox" hidden><li><button type="button" role="option" data-l="ro"><b>RO</b> Română</button></li><li><button type="button" role="option" data-l="en"><b>EN</b> English</button></li><li><button type="button" role="option" data-l="fr"><b>FR</b> Français</button></li><li><button type="button" role="option" data-l="de"><b>DE</b> Deutsch</button></li><li><button type="button" role="option" data-l="it"><b>IT</b> Italiano</button></li></ul></div>
+    <button class="icon-btn" id="theme-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+    <button class="icon-btn" id="about-btn" type="button"><svg viewBox="0 0 24 24" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M12 11v6M12 7.2v.1" fill="none" stroke="#fff" stroke-width="2.6"/></svg></button>
+  </div>
+  <div class="subline" data-i18n="app_sub">Școli, cultură, sănătate, sport și natură, lângă tine</div>
+  <div class="gbar" id="gbar"><nav class="subnav" id="subnav" role="tablist"></nav></div>
+</header>
+<nav class="groups" id="groups" role="tablist"></nav>
+<main id="main">
+  <div class="mapslot" id="mapslot"></div>
+  <p class="mapsrc" id="mapsrc"></p>
+  <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="q" autocomplete="off"></div>
+  <div class="toolrow"><button type="button" id="near-btn" aria-pressed="false"></button><select id="f-county"></select><select id="f-city"></select></div>
+  <div id="near-msg"></div>
+  <div class="fav-actions" id="favActions" hidden><button type="button" class="btn-share" id="favShare"></button></div>
+  <div class="count" id="count"></div>
+  <ul class="list" id="list" role="listbox"></ul>
+  <p class="srcnote" id="updated"></p>
+</main>
+<footer id="footer"></footer>
+<div class="sheet-bg" id="sheet-bg"></div>
+<div class="detail" id="detail" role="dialog" aria-modal="true"></div>
+<dialog id="about"><div class="about-body"></div><button type="button" class="about-close"></button></dialog>
+
+<script src="harta.romania.js"></script>
+<script>
+/* ---------- configurare ---------- */
+const APP_VERSION = '2026.v1.0.17';
+const LOCAL_DATA = 'site/';      // listele locale (aceleași fișiere care se urcă pe GitHub)
+const PRIVACY_URL = 'https://silviuinf.github.io/ediscoversense.github.io/privacy.html';
+const REMOTE_BASE = 'https://silviuinf.github.io/ediscoversense.github.io/';   // depozitul GitHub: version.json și <grup>.json direct în rădăcină
+const CONTACT = 'silviuinf@yahoo.com';
+
+/* pictograme (contur, 24×24) */
+const P = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  educatie: P('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/>'),
+  sanatate: P('<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>'),
+  sport: P('<circle cx="12" cy="12" r="9"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18M3 12h18"/>'),
+  natura: P('<path d="M12 22V12"/><path d="M12 12c-4 0-7-3-7-7 4 0 7 3 7 7zM12 14c4 0 7-3 7-7-4 0-7 3-7 7z"/>'),
+  scoli: P('<path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6M12 10.5v.1"/>'),
+  licee: P('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/>'),
+  gradinite: P('<circle cx="12" cy="7" r="3"/><path d="M6 21v-3a6 6 0 0 1 12 0v3M4 12l3 2M20 12l-3 2"/>'),
+  facultati: P('<path d="M3 21h18M5 21V11M19 21V11M9 21v-6h6v6M3 11l9-7 9 7"/>'),
+  muzee: P('<path d="M3 21h18M5 21V10M9.5 21V10M14.5 21V10M19 21V10M2.5 10L12 4l9.5 6z"/>'),
+  teatre: P('<path d="M4 4h10v6a5 5 0 0 1-10 0z"/><path d="M8 8v.1M10.5 8v.1M7.5 11.5c1 1 2.5 1 3.5 0"/><path d="M14 9h6v5a5 5 0 0 1-8.5 3.5"/>'),
+  case_cultura: P('<path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M10 21v-5h4v5M9 11h6"/>'),
+  biblioteci: P('<path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h13"/><path d="M9 7h6"/>'),
+  farmacii: P('<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>'),
+  spitale: P('<path d="M4 21V5h16v16M2 21h20"/><path d="M12 8v6M9 11h6M10 21v-3h4v3"/>'),
+  policlinici: P('<path d="M3 21h18M5 21V7h14v14"/><path d="M12 9.5v5M9.5 12h5"/>'),
+  laboratoare: P('<path d="M9 3h6M10 3v6l-5.5 9.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7.5 15h9"/>'),
+  stadioane: P('<ellipse cx="12" cy="12" rx="10" ry="6"/><ellipse cx="12" cy="12" rx="5" ry="2.5"/>'),
+  patinoare: P('<path d="M5 15h11c2 0 3-1 3-3V5"/><path d="M5 15V8h6M3 19h18M7 15v4M16 15v4"/>'),
+  baze_sportive: P('<circle cx="12" cy="12" r="9"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18M3 12h18"/>'),
+  bazine: P('<path d="M2 16c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0M2 20c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0"/><path d="M8 13V5a2 2 0 0 1 4 0M16 13V5a2 2 0 0 0-4 0M8 8h8"/>'),
+  partii: P('<path d="M3 20L21 6M8 4l3 3M14 13l2 6M4 15l5-1"/><circle cx="17" cy="4" r="1.5"/>'),
+  parcuri: P('<path d="M12 22V13"/><path d="M12 2l5 7h-3l4 5H6l4-5H7z"/>'),
+  zoo: P('<path d="M5 9a3 3 0 1 1 3-4M19 9a3 3 0 1 0-3-4"/><path d="M6 10a6 6 0 0 0 12 0v-1a6 6 0 0 0-12 0z"/><path d="M10 11v.1M14 11v.1M10.5 15c1 .8 2 .8 3 0"/>'),
+  botanice: P('<path d="M12 21v-7"/><path d="M12 14a4 4 0 0 1-4-4 4 4 0 0 1 4-4 4 4 0 0 1 4 4 4 4 0 0 1-4 4z"/><path d="M12 6V3M6 21h12"/><path d="M8 17c-2 0-3-1-4-3M16 17c2 0 3-1 4-3"/>'),
+  piscicole: P('<path d="M3 12c3-4 8-5 12-2l4-3v10l-4-3c-4 3-9 2-12-2z"/><path d="M15 11v.1"/>'),
+  util: P('<path d="M6 3h12v13H6z"/><path d="M6 11h12M9 16l-2 5M15 16l2 5M9 7.5h.01M15 7.5h.01"/>'),
+  urgente: P('<path d="M3 17V9a2 2 0 0 1 2-2h9l4 5h3v5h-2"/><path d="M3 17h2M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M8 10v4M6 12h4"/>'),
+  stomatologii: P('<path d="M7 3c-2.5 0-4 2-4 4.5 0 3 1.5 4.5 2 7 .5 3 1 6.5 2.5 6.5S9.5 17 12 17s2.5 4 4.5 4S18.5 17.5 19 14.5c.5-2.5 2-4 2-7C21 5 19.5 3 17 3c-2 0-3 1-5 1S9 3 7 3z"/>'),
+  veterinare: P('<circle cx="6" cy="9" r="2"/><circle cx="10" cy="5" r="2"/><circle cx="14" cy="5" r="2"/><circle cx="18" cy="9" r="2"/><path d="M8 15c0-2.5 2-4.5 4-4.5s4 2 4 4.5c0 2-1.5 3.5-4 3.5s-4-1.5-4-3.5z"/>'),
+  joaca: P('<path d="M4 21V5h16v16M4 9h16"/><path d="M8 9v6l2 2M16 9v12"/>'),
+  lacuri: P('<path d="M2 15c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0M2 19c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0"/><path d="M5 11l4-6 3 4 2-2 5 4"/>'),
+  cascade: P('<path d="M4 3h16"/><path d="M7 3v12M12 3v14M17 3v12"/><path d="M3 19c3 2 6 2 9 0s6-2 9 0"/>'),
+  pesteri: P('<path d="M2 21L8 6l4 4 3-5 7 16z"/><path d="M9 21c0-3 1.5-5 3-5s3 2 3 5"/>'),
+  gari: P('<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l-2-4M15 21l2-4M8.5 14h.01M15.5 14h.01"/>'),
+  metrou: P('<circle cx="12" cy="12" r="9"/><path d="M7.5 16V8.5l4.5 5 4.5-5V16"/>'),
+  autogari: P('<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 10h16M7 21v-3M17 21v-3M7.5 14h.01M16.5 14h.01"/>'),
+  piete: P('<path d="M3 9l2-5h14l2 5"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/>'),
+  pin: P('<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+  salvate: P('<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>'),
+  favorite: P('<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>'),
+  recente: P('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'),
+};
+const STAR_ON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>';
+const STAR_OFF = ICON.favorite;
+/* surse oficiale (cerute de Google Play pentru informațiile legate de instituții publice): pe grupe, cu înlocuiri pe categorii */
+const GOV = {
+  edu: ['Ministerul Educației', 'https://www.edu.ro'], cult: ['Ministerul Culturii', 'https://www.cultura.ro'],
+  ms: ['Ministerul Sănătății', 'https://www.ms.ro'], cnas: ['Casa Națională de Asigurări de Sănătate', 'https://cnas.ro'],
+  dsu: ['Departamentul pentru Situații de Urgență', 'https://www.dsu.mai.gov.ro'], ansvsa: ['ANSVSA (sanitar-veterinar)', 'https://www.ansvsa.ro'],
+  sport: ['Ministerul Sportului', 'https://sport.gov.ro'], mediu: ['Ministerul Mediului', 'https://mmediu.ro'],
+  mt: ['Ministerul Transporturilor', 'https://www.mt.ro'], cfr: ['CFR Călători', 'https://www.cfrcalatori.ro'], metrorex: ['Metrorex', 'https://www.metrorex.ro'],
+  gov: ['Guvernul României', 'https://www.gov.ro'], data: ['data.gov.ro (date deschise)', 'https://data.gov.ro'],
+};
+const GOV_GROUP = {educatie: ['edu', 'cult'], sanatate: ['ms', 'cnas'], natura: ['mediu'], util: ['mt']};
+const GOV_CAT = {spitale: ['ms', 'dsu'], veterinare: ['ansvsa'], gari: ['cfr', 'mt'], metrou: ['metrorex'],
+  gradinite: ['edu'], scoli: ['edu'], licee: ['edu'], facultati: ['edu'], muzee: ['cult'], teatre: ['cult'], case_cultura: ['cult'], biblioteci: ['cult'],
+  stadioane: ['sport'], patinoare: ['sport'], baze_sportive: ['sport'], bazine: ['sport']};
+const govLinks = keys => keys.map(k => `<a href="${GOV[k][1]}" target="_blank" rel="noopener">${esc(GOV[k][0])}</a>`).join(' · ');
+const GROUPS = {
+  educatie: ['gradinite', 'scoli', 'licee', 'facultati', 'muzee', 'teatre', 'case_cultura', 'biblioteci'],
+  sanatate: ['farmacii', 'spitale', 'policlinici', 'stomatologii', 'laboratoare', 'veterinare'],
+  salvate: ['favorite', 'recente'],
+  natura: ['parcuri', 'zoo', 'botanice', 'stadioane', 'patinoare', 'baze_sportive', 'bazine'],
+  util: ['gari', 'metrou', 'autogari', 'piete'],
+};
+
+/* ---------- traduceri ---------- */
+const I18N = {
+  ro: {
+    app_title: 'eDiscoverSense', app_sub: 'Locuri utile lângă tine. Găsește rapid ce ai nevoie în apropiere.',
+    g: {educatie: 'Educație', sanatate: 'Sănătate', natura: 'Natură', util: 'Utile', salvate: 'Favorite'},
+    c: {scoli: 'Școli', licee: 'Licee', gradinite: 'Grădinițe', facultati: 'Facultăți', muzee: 'Muzee', teatre: 'Teatre',
+        case_cultura: 'Case cultură', biblioteci: 'Biblioteci', farmacii: 'Farmacii', spitale: 'Spitale', policlinici: 'Policlinici',
+        laboratoare: 'Laboratoare', stadioane: 'Stadioane', patinoare: 'Patinoare', baze_sportive: 'Baze sportive', bazine: 'Baze înot',
+        partii: 'Pârtii schi', parcuri: 'Parcuri', zoo: 'Zoo', botanice: 'Grădini botanice', piscicole: 'Baze piscicole', urgente: 'Urgențe', stomatologii: 'Stomatologii', veterinare: 'Cabinete veterinare', joaca: 'Locuri de joacă', lacuri: 'Lacuri', cascade: 'Cascade', pesteri: 'Peșteri', gari: 'Gări', metrou: 'Metrou', autogari: 'Autogări', piete: 'Piețe', favorite: 'Favorite', recente: 'Recente'},
+    route: 'Orientare', site: 'Site oficial', h_info: 'Informații', wiki: 'Wikipedia',
+    all_counties: 'Toate județele', all_cities: 'Toate localitățile', near_me: 'Lângă mine', near_on: 'Lângă mine ✓',
+    near_wait: 'Se caută locația…', near_ok: 'Ordonate după distanță', near_err: 'Locația nu este disponibilă (permisiune sau GPS).',
+    search: 'Caută după nume sau adresă…', count: (n, total) => `${n} din ${total}`, more: n => `… și încă ${n}. Restrângeți căutarea (județ, localitate, nume).`,
+    none: 'Nimic găsit pentru filtrele alese.', loading: 'Se încarcă lista…', load_err: 'Lista nu a putut fi încărcată.',
+    pick: 'Alege un loc din listă pentru detalii.', h_address: 'Adresă', h_phone: 'Telefon', h_hours: 'Program', h_web: 'Site',
+    call: 'Sună', map: 'Hartă', web: 'Site', reset_map: 'Toată țara', homeo_only: 'Farmacii cu produse homeopate', map_src: 'Sursa hărții: mapchart.net', here: n => `${n} locuri aici`,
+    updated: 'Date actualizate:', src: 'Date: © OpenStreetMap contributors (ODbL)', opera: 'Operă',
+    theme: 'Temă luminoasă / întunecată', about: 'Informații', close: 'Închide', version: 'Versiunea', contact: 'Contact',
+    about_text: 'eDiscoverSense este o aplicație independentă și gratuită care arată, pe harta României, școlile, instituțiile de cultură, unitățile medicale, bazele sportive și locurile din natură, cu căutare după județ, localitate sau lângă tine.',
+    about_h_gov: 'Surse oficiale', official: 'Informații oficiale', about_nogov: 'eDiscoverSense este o aplicație independentă: nu reprezintă o entitate guvernamentală și nu este afiliată sau autorizată de vreo instituție publică. Locurile provin din OpenStreetMap, nu din registre oficiale. Pentru informații oficiale (autorizări, liste de unități, programe) consultați site-urile instituțiilor de mai jos.', about_h_src: 'Sursa datelor', about_src: ['Locurile: OpenStreetMap (© OpenStreetMap contributors, licență ODbL), actualizate periodic.', 'Harta României: mapchart.net.'],
+    about_h_disc: 'Atenție', about_disc: 'Informațiile sunt orientative și pot fi incomplete sau depășite. Verificați programul și datele de contact înainte de deplasare. În caz de urgență medicală sunați la 112.',
+    about_h_priv: 'Confidențialitate', about_priv: 'Aplicația nu cere cont. Locația este folosită doar pe dispozitiv, când apeși „Lângă mine”, și nu este trimisă nicăieri. În aplicația Android apare un banner publicitar Google AdMob.', about_policy: 'Politica de confidențialitate ↗', about_ads: 'Setări reclame',
+    about_h_apps: 'Alte aplicații',
+    data_new: names => `Preluare ${names.join(', ')} noi`,
+    fav_add: 'Adaugă la favorite', fav_remove: 'Elimină din favorite',
+    fav_empty: 'Nu ai salvat încă niciun loc. Apasă pe ☆ dintr-o listă sau din fișa unui loc pentru a-l adăuga la favorite.',
+    swipe_remove: 'Elimină',
+    fav_share: 'Trimite', fav_share_title: 'Locurile mele favorite', fav_share_copied: 'Lista a fost copiată.',
+    fav_add_btn: '☆ Adaugă la favorite', fav_in_btn: '★ La favorite',
+    recent_empty: 'Niciun loc vizualizat recent.',
+  },
+  en: {
+    app_title: 'eDiscoverSense', app_sub: 'Useful places near you. Quickly find what you need nearby.',
+    g: {educatie: 'Education', sanatate: 'Health', natura: 'Nature', util: 'Useful', salvate: 'Favourites'},
+    c: {scoli: 'Schools', licee: 'High schools', gradinite: 'Kindergartens', facultati: 'Universities', muzee: 'Museums', teatre: 'Theatres / Opera',
+        case_cultura: 'Culture houses', biblioteci: 'Libraries', farmacii: 'Pharmacies', spitale: 'Hospitals', policlinici: 'Clinics',
+        laboratoare: 'Laboratories', stadioane: 'Stadiums', patinoare: 'Ice rinks', baze_sportive: 'Sports centres', bazine: 'Swimming pools',
+        partii: 'Ski slopes', parcuri: 'Parks', zoo: 'Zoos', botanice: 'Botanical gardens', piscicole: 'Fishing lakes', urgente: 'Emergency / A&E', stomatologii: 'Dentists', veterinare: 'Vets', joaca: 'Playgrounds', lacuri: 'Lakes', cascade: 'Waterfalls', pesteri: 'Caves', gari: 'Train stations', metrou: 'Metro', autogari: 'Bus stations', piete: 'Food markets', favorite: 'Favourites', recente: 'Recent'},
+    route: 'Directions', site: 'Official website', h_info: 'About', wiki: 'Wikipedia',
+    all_counties: 'All counties', all_cities: 'All localities', near_me: 'Near me', near_on: 'Near me ✓',
+    near_wait: 'Finding your location…', near_ok: 'Sorted by distance', near_err: 'Location not available (permission or GPS).',
+    search: 'Search by name or address…', count: (n, total) => `${n} of ${total}`, more: n => `… and ${n} more. Narrow the search (county, locality, name).`,
+    none: 'Nothing found for the selected filters.', loading: 'Loading the list…', load_err: 'The list could not be loaded.',
+    pick: 'Pick a place from the list to see details.', h_address: 'Address', h_phone: 'Phone', h_hours: 'Opening hours', h_web: 'Website',
+    call: 'Call', map: 'Map', web: 'Website', reset_map: 'Whole country', homeo_only: 'Homeopathic pharmacies', map_src: 'Map source: mapchart.net', here: n => `${n} places here`,
+    updated: 'Data updated:', src: 'Data: © OpenStreetMap contributors (ODbL)', opera: 'Opera',
+    theme: 'Light / dark theme', about: 'Information', close: 'Close', version: 'Version', contact: 'Contact',
+    about_text: 'eDiscoverSense is an independent, free app that shows schools, cultural institutions, medical units, sports facilities and nature spots on the map of Romania, with search by county, locality or near you.',
+    about_h_gov: 'Official sources', official: 'Official information', about_nogov: 'eDiscoverSense is an independent app: it does not represent a government entity and is not affiliated with or authorized by any public institution. Places come from OpenStreetMap, not from official registers. For official information (licences, lists of facilities, opening hours) check the websites of the institutions below.', about_h_src: 'Data source', about_src: ['Places: OpenStreetMap (© OpenStreetMap contributors, ODbL licence), updated periodically.', 'Map of Romania: mapchart.net.'],
+    about_h_disc: 'Please note', about_disc: 'The information is indicative and may be incomplete or outdated. Check opening hours and contact details before you go. In a medical emergency call 112.',
+    about_h_priv: 'Privacy', about_priv: 'The app needs no account. Your location is used only on the device, when you tap “Near me”, and is never sent anywhere. The Android app shows a Google AdMob advertising banner.', about_policy: 'Privacy policy ↗', about_ads: 'Ad settings',
+    about_h_apps: 'Other apps',
+    data_new: names => `New data: ${names.join(', ')}`,
+    fav_add: 'Add to favourites', fav_remove: 'Remove from favourites',
+    fav_empty: 'You haven’t saved any place yet. Tap ☆ on a list or on a place’s details to add it to favourites.',
+    swipe_remove: 'Remove',
+    fav_share: 'Share', fav_share_title: 'My favourite places', fav_share_copied: 'The list was copied.',
+    fav_add_btn: '☆ Add to favourites', fav_in_btn: '★ In favourites',
+    recent_empty: 'No recently viewed places.',
+  },
+  fr: {
+    app_title: 'eDiscoverSense', app_sub: 'Lieux utiles près de vous. Trouvez rapidement ce dont vous avez besoin, à proximité.',
+    g: {educatie: 'Éducation', sanatate: 'Santé', natura: 'Nature', util: 'Utile', salvate: 'Favoris'},
+    c: {scoli: 'Écoles', licee: 'Lycées / Collèges', gradinite: 'Maternelles', facultati: 'Facultés', muzee: 'Musées', teatre: 'Théâtres / Opéras',
+        case_cultura: 'Maisons de la culture', biblioteci: 'Bibliothèques', farmacii: 'Pharmacies', spitale: 'Hôpitaux', policlinici: 'Polycliniques',
+        laboratoare: 'Laboratoires', stadioane: 'Stades', patinoare: 'Patinoires', baze_sportive: 'Centres sportifs', bazine: 'Piscines',
+        partii: 'Pistes de ski', parcuri: 'Parcs', zoo: 'Zoos', botanice: 'Jardins botaniques', piscicole: 'Étangs de pêche', urgente: 'Urgences', stomatologii: 'Dentistes', veterinare: 'Vétérinaires', joaca: 'Aires de jeux', lacuri: 'Lacs', cascade: 'Cascades', pesteri: 'Grottes', gari: 'Gares', metrou: 'Métro', autogari: 'Gares routières', piete: 'Marchés', favorite: 'Favoris', recente: 'Récents'},
+    route: 'Itinéraire', site: 'Site officiel', h_info: 'À propos', wiki: 'Wikipédia',
+    all_counties: 'Tous les départements', all_cities: 'Toutes les localités', near_me: 'Près de moi', near_on: 'Près de moi ✓',
+    near_wait: 'Recherche de la position…', near_ok: 'Triés par distance', near_err: 'Position indisponible (autorisation ou GPS).',
+    search: 'Rechercher par nom ou adresse…', count: (n, total) => `${n} sur ${total}`, more: n => `… et ${n} de plus. Affinez la recherche.`,
+    none: 'Aucun résultat pour ces filtres.', loading: 'Chargement de la liste…', load_err: 'La liste n’a pas pu être chargée.',
+    pick: 'Choisissez un lieu dans la liste pour voir les détails.', h_address: 'Adresse', h_phone: 'Téléphone', h_hours: 'Horaires', h_web: 'Site',
+    call: 'Appeler', map: 'Carte', web: 'Site', reset_map: 'Tout le pays', homeo_only: 'Pharmacies homéopathiques', map_src: 'Source de la carte : mapchart.net', here: n => `${n} lieux ici`,
+    updated: 'Données mises à jour :', src: 'Données : © contributeurs OpenStreetMap (ODbL)', opera: 'Opéra',
+    theme: 'Thème clair / sombre', about: 'Informations', close: 'Fermer', version: 'Version', contact: 'Contact',
+    about_text: 'eDiscoverSense est une application indépendante et gratuite qui montre, sur la carte de la Roumanie, les écoles, les institutions culturelles, les unités médicales, les installations sportives et les lieux de nature, avec recherche par département, localité ou près de vous.',
+    about_h_gov: 'Sources officielles', official: 'Informations officielles', about_nogov: 'eDiscoverSense est une application indépendante : elle ne représente pas une entité gouvernementale et n’est affiliée à aucune institution publique ni autorisée par celle-ci. Les lieux proviennent d’OpenStreetMap, et non de registres officiels. Pour des informations officielles, consultez les sites des institutions ci-dessous.', about_h_src: 'Source des données', about_src: ['Lieux : OpenStreetMap (© contributeurs OpenStreetMap, licence ODbL), mis à jour régulièrement.', 'Carte de la Roumanie : mapchart.net.'],
+    about_h_disc: 'Attention', about_disc: 'Les informations sont indicatives et peuvent être incomplètes ou dépassées. Vérifiez les horaires avant de vous déplacer. En cas d’urgence médicale, appelez le 112.',
+    about_h_priv: 'Confidentialité', about_priv: 'L’application ne demande aucun compte. Votre position n’est utilisée que sur l’appareil, quand vous touchez « Près de moi », et n’est envoyée nulle part. L’application Android affiche une bannière publicitaire Google AdMob.', about_policy: 'Politique de confidentialité ↗', about_ads: 'Paramètres des publicités',
+    about_h_apps: 'Autres applications',
+    data_new: names => `Nouvelles données : ${names.join(', ')}`,
+    fav_add: 'Ajouter aux favoris', fav_remove: 'Retirer des favoris',
+    fav_empty: 'Vous n’avez encore enregistré aucun lieu. Appuyez sur ☆ dans une liste ou dans la fiche d’un lieu pour l’ajouter aux favoris.',
+    swipe_remove: 'Retirer',
+    fav_share: 'Partager', fav_share_title: 'Mes lieux favoris', fav_share_copied: 'La liste a été copiée.',
+    fav_add_btn: '☆ Ajouter aux favoris', fav_in_btn: '★ Dans les favoris',
+    recent_empty: 'Aucun lieu consulté récemment.',
+  },
+  de: {
+    app_title: 'eDiscoverSense', app_sub: 'Nützliche Orte in Ihrer Nähe. Finden Sie schnell, was Sie in der Nähe brauchen.',
+    g: {educatie: 'Bildung', sanatate: 'Gesundheit', natura: 'Natur', util: 'Nützlich', salvate: 'Favoriten'},
+    c: {scoli: 'Schulen', licee: 'Gymnasien / Kollegs', gradinite: 'Kindergärten', facultati: 'Fakultäten', muzee: 'Museen', teatre: 'Theater / Oper',
+        case_cultura: 'Kulturhäuser', biblioteci: 'Bibliotheken', farmacii: 'Apotheken', spitale: 'Krankenhäuser', policlinici: 'Polikliniken',
+        laboratoare: 'Labore', stadioane: 'Stadien', patinoare: 'Eisbahnen', baze_sportive: 'Sportzentren', bazine: 'Schwimmbäder',
+        partii: 'Skipisten', parcuri: 'Parks', zoo: 'Zoos', botanice: 'Botanische Gärten', piscicole: 'Angelseen', urgente: 'Notaufnahme', stomatologii: 'Zahnärzte', veterinare: 'Tierärzte', joaca: 'Spielplätze', lacuri: 'Seen', cascade: 'Wasserfälle', pesteri: 'Höhlen', gari: 'Bahnhöfe', metrou: 'U-Bahn', autogari: 'Busbahnhöfe', piete: 'Märkte', favorite: 'Favoriten', recente: 'Zuletzt angesehen'},
+    route: 'Route', site: 'Offizielle Website', h_info: 'Info', wiki: 'Wikipedia',
+    all_counties: 'Alle Kreise', all_cities: 'Alle Orte', near_me: 'In der Nähe', near_on: 'In der Nähe ✓',
+    near_wait: 'Standort wird gesucht…', near_ok: 'Nach Entfernung sortiert', near_err: 'Standort nicht verfügbar (Berechtigung oder GPS).',
+    search: 'Nach Name oder Adresse suchen…', count: (n, total) => `${n} von ${total}`, more: n => `… und ${n} weitere. Suche eingrenzen.`,
+    none: 'Keine Treffer für diese Filter.', loading: 'Liste wird geladen…', load_err: 'Die Liste konnte nicht geladen werden.',
+    pick: 'Wählen Sie einen Ort aus der Liste.', h_address: 'Adresse', h_phone: 'Telefon', h_hours: 'Öffnungszeiten', h_web: 'Website',
+    call: 'Anrufen', map: 'Karte', web: 'Website', reset_map: 'Ganzes Land', homeo_only: 'Homöopathische Apotheken', map_src: 'Kartenquelle: mapchart.net', here: n => `${n} Orte hier`,
+    updated: 'Daten aktualisiert:', src: 'Daten: © OpenStreetMap-Mitwirkende (ODbL)', opera: 'Oper',
+    theme: 'Helles / dunkles Design', about: 'Informationen', close: 'Schließen', version: 'Version', contact: 'Kontakt',
+    about_text: 'eDiscoverSense ist eine unabhängige, kostenlose App, die Schulen, Kultureinrichtungen, medizinische Einrichtungen, Sportstätten und Naturorte auf der Karte Rumäniens zeigt – mit Suche nach Kreis, Ort oder in Ihrer Nähe.',
+    about_h_gov: 'Offizielle Quellen', official: 'Offizielle Informationen', about_nogov: 'eDiscoverSense ist eine unabhängige App: Sie ist keine staatliche Stelle und weder mit einer Behörde verbunden noch von ihr autorisiert. Die Orte stammen aus OpenStreetMap, nicht aus amtlichen Registern. Offizielle Informationen finden Sie auf den Websites der unten genannten Institutionen.', about_h_src: 'Datenquelle', about_src: ['Orte: OpenStreetMap (© OpenStreetMap-Mitwirkende, Lizenz ODbL), regelmäßig aktualisiert.', 'Karte Rumäniens: mapchart.net.'],
+    about_h_disc: 'Hinweis', about_disc: 'Die Angaben sind unverbindlich und können unvollständig oder veraltet sein. Prüfen Sie Öffnungszeiten vor dem Besuch. Im medizinischen Notfall 112 anrufen.',
+    about_h_priv: 'Datenschutz', about_priv: 'Die App benötigt kein Konto. Ihr Standort wird nur auf dem Gerät verwendet, wenn Sie „In der Nähe“ tippen, und nirgendwohin gesendet. Die Android-App zeigt ein Werbebanner von Google AdMob.', about_policy: 'Datenschutzerklärung ↗', about_ads: 'Werbeeinstellungen',
+    about_h_apps: 'Andere Apps',
+    data_new: names => `Neue Daten: ${names.join(', ')}`,
+    fav_add: 'Zu Favoriten hinzufügen', fav_remove: 'Aus Favoriten entfernen',
+    fav_empty: 'Sie haben noch keinen Ort gespeichert. Tippen Sie in einer Liste oder in den Details eines Ortes auf ☆, um ihn zu den Favoriten hinzuzufügen.',
+    swipe_remove: 'Entfernen',
+    fav_share: 'Teilen', fav_share_title: 'Meine Lieblingsorte', fav_share_copied: 'Die Liste wurde kopiert.',
+    fav_add_btn: '☆ Zu Favoriten hinzufügen', fav_in_btn: '★ In Favoriten',
+    recent_empty: 'Keine zuletzt angesehenen Orte.',
+  },
+  it: {
+    app_title: 'eDiscoverSense', app_sub: 'Luoghi utili vicino a te. Trova rapidamente ciò di cui hai bisogno nelle vicinanze.',
+    g: {educatie: 'Istruzione', sanatate: 'Salute', natura: 'Natura', util: 'Utili', salvate: 'Preferiti'},
+    c: {scoli: 'Scuole', licee: 'Licei / Collegi', gradinite: 'Asili', facultati: 'Facoltà', muzee: 'Musei', teatre: 'Teatri / Opera',
+        case_cultura: 'Case della cultura', biblioteci: 'Biblioteche', farmacii: 'Farmacie', spitale: 'Ospedali', policlinici: 'Poliambulatori',
+        laboratoare: 'Laboratori', stadioane: 'Stadi', patinoare: 'Piste di pattinaggio', baze_sportive: 'Centri sportivi', bazine: 'Piscine',
+        partii: 'Piste da sci', parcuri: 'Parchi', zoo: 'Zoo', botanice: 'Orti botanici', piscicole: 'Laghi di pesca', urgente: 'Pronto soccorso', stomatologii: 'Dentisti', veterinare: 'Veterinari', joaca: 'Parchi giochi', lacuri: 'Laghi', cascade: 'Cascate', pesteri: 'Grotte', gari: 'Stazioni', metrou: 'Metro', autogari: 'Autostazioni', piete: 'Mercati', favorite: 'Preferiti', recente: 'Recenti'},
+    route: 'Indicazioni', site: 'Sito ufficiale', h_info: 'Informazioni', wiki: 'Wikipedia',
+    all_counties: 'Tutti i distretti', all_cities: 'Tutte le località', near_me: 'Vicino a me', near_on: 'Vicino a me ✓',
+    near_wait: 'Ricerca della posizione…', near_ok: 'Ordinati per distanza', near_err: 'Posizione non disponibile (permesso o GPS).',
+    search: 'Cerca per nome o indirizzo…', count: (n, total) => `${n} su ${total}`, more: n => `… e altri ${n}. Restringi la ricerca.`,
+    none: 'Nessun risultato per i filtri scelti.', loading: 'Caricamento dell’elenco…', load_err: 'Impossibile caricare l’elenco.',
+    pick: 'Scegli un luogo dall’elenco per i dettagli.', h_address: 'Indirizzo', h_phone: 'Telefono', h_hours: 'Orari', h_web: 'Sito',
+    call: 'Chiama', map: 'Mappa', web: 'Sito', reset_map: 'Tutto il paese', homeo_only: 'Farmacie omeopatiche', map_src: 'Fonte della mappa: mapchart.net', here: n => `${n} luoghi qui`,
+    updated: 'Dati aggiornati:', src: 'Dati: © contributori OpenStreetMap (ODbL)', opera: 'Opera',
+    theme: 'Tema chiaro / scuro', about: 'Informazioni', close: 'Chiudi', version: 'Versione', contact: 'Contatto',
+    about_text: 'eDiscoverSense è un’app indipendente e gratuita che mostra sulla mappa della Romania scuole, istituzioni culturali, strutture sanitarie, impianti sportivi e luoghi naturali, con ricerca per distretto, località o vicino a te.',
+    about_h_gov: 'Fonti ufficiali', official: 'Informazioni ufficiali', about_nogov: 'eDiscoverSense è un’app indipendente: non rappresenta un ente governativo e non è affiliata né autorizzata da alcuna istituzione pubblica. I luoghi provengono da OpenStreetMap, non da registri ufficiali. Per informazioni ufficiali consulta i siti delle istituzioni indicate di seguito.', about_h_src: 'Fonte dei dati', about_src: ['Luoghi: OpenStreetMap (© contributori OpenStreetMap, licenza ODbL), aggiornati periodicamente.', 'Mappa della Romania: mapchart.net.'],
+    about_h_disc: 'Attenzione', about_disc: 'Le informazioni sono indicative e possono essere incomplete o superate. Verifica orari e contatti prima di andare. In caso di emergenza medica chiama il 112.',
+    about_h_priv: 'Privacy', about_priv: 'L’app non richiede un account. La posizione viene usata solo sul dispositivo, quando tocchi “Vicino a me”, e non viene inviata da nessuna parte. L’app Android mostra un banner pubblicitario Google AdMob.', about_policy: 'Informativa sulla privacy ↗', about_ads: 'Impostazioni annunci',
+    about_h_apps: 'Altre app',
+    data_new: names => `Nuovi dati: ${names.join(', ')}`,
+    fav_add: 'Aggiungi ai preferiti', fav_remove: 'Rimuovi dai preferiti',
+    fav_empty: 'Non hai ancora salvato nessun luogo. Tocca ☆ in un elenco o nella scheda di un luogo per aggiungerlo ai preferiti.',
+    swipe_remove: 'Rimuovi',
+    fav_share: 'Condividi', fav_share_title: 'I miei luoghi preferiti', fav_share_copied: 'L’elenco è stato copiato.',
+    fav_add_btn: '☆ Aggiungi ai preferiti', fav_in_btn: '★ Nei preferiti',
+    recent_empty: 'Nessun luogo visualizzato di recente.',
+  },
+};
+let lang = 'ro';
+try { const l = localStorage.getItem('ls_lang'); if (I18N[l]) lang = l; } catch (e) {}
+const t = k => I18N[lang][k] ?? I18N.ro[k];
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/* ---------- stare ---------- */
+const S = {group: 'educatie', cat: 'scoli', code: '', city: '', near: false, nearState: '', selected: null};
+try { const s = JSON.parse(localStorage.getItem('ls_tab') || 'null'); if (s && GROUPS[s.group] && GROUPS[s.group].includes(s.cat)) Object.assign(S, s); } catch (e) {}
+const lastCat = Object.fromEntries(Object.entries(GROUPS).map(([g, cs]) => [g, cs[0]]));
+lastCat[S.group] = S.cat;
+let myPos = null;
+const DATA = {};          // grup -> {version, cats: {cat: [obiecte]}}
+
+/* ---------- date: fișiere JSON locale, apoi versiunile mai noi de pe GitHub (salvate în IndexedDB) ---------- */
+const idb = (() => {
+  let db;
+  const open = () => db || (db = new Promise((res, rej) => {
+    const r = indexedDB.open('ediscoversense', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('data');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  return {
+    get: k => open().then(d => new Promise(res => { const q = d.transaction('data').objectStore('data').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); })).catch(() => null),
+    set: (k, v) => open().then(d => new Promise(res => { const tx = d.transaction('data', 'readwrite'); tx.objectStore('data').put(v, k); tx.oncomplete = () => res(true); tx.onerror = () => res(false); })).catch(() => false),
+  };
+})();
+function unpack(j) {
+  const cols = j.cols, cats = {};
+  for (const [c, rows] of Object.entries(j.cats || {})) cats[c] = rows.map(r => Object.fromEntries(cols.map((k, i) => [k, r[i]])));
+  return {version: j.version, cats};
+}
+let remoteVersions = null;
+async function loadGroup(g) {
+  if (DATA[g]) return DATA[g];
+  let j = null;
+  try { j = await (await fetch(LOCAL_DATA + 'data/' + g + '.json')).json(); } catch (e) {}
+  const c = await idb.get(g);                                  // copia descărcată anterior de pe GitHub
+  if (c && (!j || c.version > j.version)) j = c;
+  if (!j) throw new Error('load');
+  DATA[g] = unpack(j);
+  refreshRemote(g, j.version);
+  return DATA[g];
+}
+let toastTimer = null;
+function showDataToast(msg) {
+  const el = document.getElementById('dataToast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 5000);
+}
+async function refreshRemote(g, cur) {
+  if (!REMOTE_BASE || !navigator.onLine) return;
+  try {
+    remoteVersions = remoteVersions || await (await fetch(REMOTE_BASE + 'version.json', {cache: 'no-cache'})).json();
+    if (!(remoteVersions[g] > cur)) return;
+    const j = await (await fetch(REMOTE_BASE + g + '.json', {cache: 'no-cache'})).json();
+    if (j && j.cats && j.version > cur) {
+      const oldCats = DATA[g] ? DATA[g].cats : null;
+      await idb.set(g, j);
+      DATA[g] = unpack(j);
+      if (S.group === g) { S.selected = null; renderAll(); }
+      // mesaj cu categoria (sau categoriile) care chiar s-au schimbat în acest fișier, nu doar numele grupului
+      const changed = oldCats ? Object.keys(DATA[g].cats).filter(c => (DATA[g].cats[c] || []).length !== (oldCats[c] ? oldCats[c].length : 0)) : [];
+      const names = (changed.length ? changed : [g]).map(c => (t('c')[c] || t('g')[c] || c).toLowerCase());
+      showDataToast(t('data_new')(names));
+    }
+  } catch (e) { /* fără internet: rămâne lista existentă */ }
+}
+
+/* ---------- hartă ---------- */
+const HAS_MAP = typeof svgUATs !== 'undefined' && typeof judeteInfo !== 'undefined';
+const GEO = {cx: [-1622.6103525027374, 85.0250581752655, -0.9184253194778187, 0.010380595866021025, 0.01676743045268836, -0.02421719799945521],
+             cy: [3750.9724899927337, -1.0259301918794257, -27.426332822990382, 0.008052255107959816, -1.0230722038567976, 0.013203224217079867]};
+const toSvg = (lat, lon) => { const f = [1, lon, lat, lon * lon, lat * lat, lon * lat]; return [f.reduce((s, v, i) => s + v * GEO.cx[i], 0), f.reduce((s, v, i) => s + v * GEO.cy[i], 0)]; };
+const titleCase = s => String(s || '').toLowerCase().replace(/(^|[\s-])\S/g, m => m.toUpperCase());
+const countyName = code => (HAS_MAP && judeteInfo[code] ? titleCase(judeteInfo[code].nume) : code);
+let mapEl = null;
+const uatsByCounty = new Map();
+const MAP_ICON = '<img class="ro-ic" alt="" src="data:image/png;base64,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">';
+const HOMEO_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g transform="rotate(35 12 12)"><rect x="9" y="2" width="6" height="17" rx="3"/><rect x="8.2" y="0.3" width="7.6" height="3.2" rx="1.3"/></g><circle cx="18" cy="5" r="1.1"/><circle cx="20.2" cy="7.6" r="0.95"/><circle cx="16.3" cy="2.6" r="0.85"/></svg>';
+const HOMEO_QUERY = 'produse homeopate';
+function buildMap() {
+  const box = document.createElement('div');
+  box.className = 'svcmap';
+  box.innerHTML = `<svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid meet"><g class="uats">${svgUATs}</g><g class="dots"></g></svg>
+    <div class="maptools"><button type="button" class="m-reset">${MAP_ICON}</button></div><button type="button" class="m-homeo">${HOMEO_ICON}</button><div class="maplabel"></div><div class="maptip"></div>`;
+  for (const p of box.querySelectorAll('.uats path')) {
+    if (!p.id.includes('_')) continue;
+    const code = p.id.split('_').pop().toUpperCase(), name = p.id.slice(0, p.id.lastIndexOf('_')).replaceAll('.', ' ');
+    p.dataset.code = code; p.dataset.name = name.charAt(0).toUpperCase() + name.slice(1);
+    if (!uatsByCounty.has(code)) uatsByCounty.set(code, []);
+    uatsByCounty.get(code).push(p);
+  }
+  const uatsG = box.querySelector('.uats'), tip = box.querySelector('.maptip');
+  uatsG.addEventListener('click', e => {
+    const p = e.target.closest('path[data-code]'); if (!p) return;
+    if (S.code !== p.dataset.code) setLocation(p.dataset.code, '');
+    else setLocation(p.dataset.code, S.city === p.dataset.name ? '' : p.dataset.name);
+  });
+  box.querySelector('.m-reset').addEventListener('click', () => setLocation('', ''));
+  box.querySelector('.m-homeo').addEventListener('click', async () => {
+    const already = S.group === 'sanatate' && S.cat === 'farmacii' && fold($('#q').value.trim()) === fold(HOMEO_QUERY);
+    if (S.group !== 'sanatate' || S.cat !== 'farmacii') await show('sanatate', 'farmacii');
+    $('#q').value = already ? '' : HOMEO_QUERY;
+    renderList(); syncMapTools();
+  });
+  uatsG.addEventListener('mousemove', e => {
+    const p = e.target.closest('path[data-code]');
+    if (!p) { tip.style.display = 'none'; return; }
+    const n = items().filter(x => x.code === p.dataset.code && x.city === p.dataset.name).length;
+    tip.innerHTML = `<b>${esc(p.dataset.name)}</b>, ${esc(countyName(p.dataset.code))}<small>${t('here')(n)}</small>`;
+    const r = box.getBoundingClientRect();
+    let x = e.clientX - r.left + 14, y = e.clientY - r.top + 14;
+    tip.style.display = 'block';
+    if (x + tip.offsetWidth > r.width - 4) x = e.clientX - r.left - tip.offsetWidth - 10;
+    if (y + tip.offsetHeight > r.height - 4) y = e.clientY - r.top - tip.offsetHeight - 10;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  });
+  uatsG.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+  box._fit = () => {
+    const svg = box.querySelector('svg'), paths = S.code ? (uatsByCounty.get(S.code) || []) : null;
+    let b = null;
+    // harta țării întregi (fără județ ales) are geometria fixă: un singur getBBox() peste cele ~3000 de UAT-uri,
+    // reținut o dată, în loc să fie recalculat la fiecare afișare a vederii „toată țara” (ex. la pornirea aplicației)
+    if (!paths && box._countryBBox) { b = box._countryBBox; }
+    else try {
+      const rs = paths ? paths.map(p => p.getBBox()) : [uatsG.getBBox()];
+      b = rs.reduce((a, r) => a ? {x1: Math.min(a.x1, r.x), y1: Math.min(a.y1, r.y), x2: Math.max(a.x2, r.x + r.width), y2: Math.max(a.y2, r.y + r.height)}
+                                : {x1: r.x, y1: r.y, x2: r.x + r.width, y2: r.y + r.height}, null);
+    } catch (e) {}
+    // pagina încă nedesenată (dimensiuni ~0): se reia mai târziu. Pragul mare doar pentru țara întreagă; județele mici (București) au câteva unități
+    const tooSmall = paths ? (b && (b.x2 - b.x1 < 1 || b.y2 - b.y1 < 1)) : (b && (b.x2 - b.x1 < 50 || b.y2 - b.y1 < 30));
+    if (!b || !isFinite(b.x1) || tooSmall) { svg.setAttribute('viewBox', '0 0 1200 600'); box._needFit = true; return; }
+    box._needFit = false;
+    let x, y, w, h;
+    if (!paths) { box._countryBBox = b; const pad = 4; x = b.x1 - pad; y = b.y1 - pad; w = b.x2 - b.x1 + 2 * pad; h = b.y2 - b.y1 + 2 * pad; box._aspect = h / w; }
+    else {                                           // județul: ~70% din cadru, în aceeași formă ca harta țării
+      const A = box._aspect || 0.62;
+      w = (b.x2 - b.x1) / 0.7; h = (b.y2 - b.y1) / 0.7;
+      if (h / w > A) w = h / A; else h = w * A;
+      x = (b.x1 + b.x2 - w) / 2; y = (b.y1 + b.y2 - h) / 2;
+    }
+    svg.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
+    box._scale = w / 1200;
+  };
+  return box;
+}
+function paintMap(shown) {
+  if (!mapEl) return;
+  mapEl.querySelectorAll('.uats path.in, .uats path.sel').forEach(p => p.classList.remove('in', 'sel'));
+  (uatsByCounty.get(S.code) || []).forEach(p => p.classList.add(p.dataset.name === S.city ? 'sel' : 'in'));
+  const r = Math.max(0.18, 2.4 * (mapEl._scale || 1)), sw = r / 3;   // punctele rămân mici și la județele mărite
+  const pts = shown.filter(x => x.x != null);
+  // la nivelul întregii țări (niciun județ ales), cu categorii foarte mari (mii de puncte), desenăm doar un eșantion
+  // ca harta să rămână fluidă; de îndată ce se alege un județ, se desenează toate punctele din el
+  const MAX_MAP_DOTS = 200;
+  const sampled = (!S.code && pts.length > MAX_MAP_DOTS) ? pts.filter((_, i) => i % Math.ceil(pts.length / MAX_MAP_DOTS) === 0) : pts;
+  let dots = sampled.map(x => `<circle cx="${x.x}" cy="${x.y}" r="${r}" stroke-width="${sw}"/>`).join('');
+  if (myPos && S.near) { const [x, y] = toSvg(myPos.lat, myPos.lon); dots += `<circle class="me" cx="${x}" cy="${y}" r="${r * 2.2}" stroke-width="${sw * 2}"/>`; }
+  mapEl.querySelector('.dots').innerHTML = dots;
+  const resetBtn = mapEl.querySelector('.m-reset');
+  resetBtn.title = t('reset_map'); resetBtn.setAttribute('aria-label', t('reset_map'));
+  syncMapTools();
+  mapEl.querySelector('.maplabel').textContent = [S.city, S.code && countyName(S.code)].filter(Boolean).join(', ');
+}
+function syncMapTools() {
+  if (!mapEl) return;
+  const homeoBtn = mapEl.querySelector('.m-homeo');
+  const onCat = S.group === 'sanatate' && S.cat === 'farmacii';
+  homeoBtn.style.display = onCat ? 'flex' : 'none';
+  homeoBtn.classList.toggle('on', onCat && fold($('#q').value.trim()) === fold(HOMEO_QUERY));
+  homeoBtn.title = t('homeo_only'); homeoBtn.setAttribute('aria-label', t('homeo_only'));
+}
+// UAT-ul (localitatea) de pe hartă în care cade o poziție GPS -> {code, name} sau null
+function uatAt(lat, lon) {
+  if (!mapEl) return null;
+  const [x, y] = toSvg(lat, lon), pt = new DOMPoint(x, y);
+  for (const [code, paths] of uatsByCounty) for (const p of paths) {
+    const b = p.getBBox();
+    if (x < b.x || x > b.x + b.width || y < b.y || y > b.y + b.height) continue;
+    try { if (p.isPointInFill(pt)) return {code, name: p.dataset.name}; } catch (e) { return {code, name: p.dataset.name}; }
+  }
+  return null;
+}
+// fromGps = true doar când locația vine de la butonul 📍 (sau e pusă automat); o alegere manuală (liste, hartă, Înapoi) oprește „Lângă mine”
+function setLocation(code, city, fromGps) {
+  if (!fromGps && S.near) { S.near = false; S.nearState = ''; relabelNear(); }
+  const zoom = code !== S.code;
+  S.code = code; S.city = city;
+  if (S.selected && ((code && S.selected.code !== code) || (city && S.selected.city !== city))) S.selected = null;
+  if (mapEl && zoom) mapEl._fit();
+  fillSelects(); renderList(); showDetail();
+}
+
+/* ---------- favorite și locuri recente (grupul virtual „salvate”, fără date de pe server) ---------- */
+const FAV_KEY = 'ls_fav', RECENT_KEY = 'ls_recent', RECENT_MAX = 20;
+const placeKey = x => x.osm || `${x._g}|${x._c}|${x.name}|${x.lat}|${x.lon}`;
+function loadSaved(key) { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) { return []; } }
+function saveSaved(key, arr) { try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) {} }
+let favList = loadSaved(FAV_KEY);
+let recentList = loadSaved(RECENT_KEY);
+const isFav = x => favList.some(f => placeKey(f) === placeKey(x));
+function tagOrigin(x) { if (x && S.group !== 'salvate' && !x._g) { x._g = S.group; x._c = S.cat; } return x; }
+function toggleFav(x) {
+  if (!x) return;
+  tagOrigin(x);
+  const k = placeKey(x), i = favList.findIndex(f => placeKey(f) === k);
+  if (i >= 0) favList.splice(i, 1); else favList.unshift({...x});
+  saveSaved(FAV_KEY, favList);
+}
+function pushRecent(x) {
+  if (!x) return;
+  tagOrigin(x);
+  const k = placeKey(x);
+  recentList = recentList.filter(r => placeKey(r) !== k);
+  recentList.unshift({...x});
+  if (recentList.length > RECENT_MAX) recentList.length = RECENT_MAX;
+  saveSaved(RECENT_KEY, recentList);
+}
+const catOf = x => S.group === 'salvate' ? (x._c || S.cat) : S.cat;
+const groupOf = x => S.group === 'salvate' ? (x._g || S.group) : S.group;
+
+/* ---------- trimite lista de favorite (ca la eActivitati) ---------- */
+const SHARE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-3.9M8.6 13.5l6.8 3.9"/></svg>';
+const favShareText = () => t('fav_share_title') + '\n' + favList.map(x => `${x.name} – ${[x.city, x.address].filter(Boolean).join(', ')}`).join('\n');
+async function shareFav() {
+  const text = favShareText(), title = t('fav_share_title');
+  // ca la eActivitati: întâi pluginul nativ Capacitor Share, apoi Web Share API, apoi copiere în clipboard
+  const Share = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+  try {
+    if (Share && Share.share) { await Share.share({title, text, dialogTitle: t('fav_share')}); return; }
+    if (navigator.share) { await navigator.share({title, text}); return; }
+  } catch (e) { if (/cancel|abort/i.test(String(e && (e.message || e.name)))) return; }
+  try { await navigator.clipboard.writeText(text); showDataToast(t('fav_share_copied')); } catch (e) {}
+}
+$('#favShare').addEventListener('click', shareFav);
+
+/* ---------- listă ---------- */
+const items = () => S.group === 'salvate' ? (S.cat === 'favorite' ? favList : recentList) : ((DATA[S.group] && DATA[S.group].cats[S.cat]) || []);
+function km(a, b) {
+  const R = 6371, rad = x => x * Math.PI / 180, dLa = rad(b.lat - a.lat), dLo = rad(b.lon - a.lon);
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const fmtKm = d => d < 1 ? `${Math.round(d * 1000)} m` : `${d.toFixed(d < 10 ? 1 : 0)} km`;
+const opt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
+function fillSelects() {
+  const codes = HAS_MAP ? Object.keys(judeteInfo).filter(c => c !== 'S' && c !== 'N') : [...new Set(items().map(x => x.code))];
+  codes.sort((a, b) => countyName(a).localeCompare(countyName(b), 'ro'));
+  $('#f-county').innerHTML = opt('', t('all_counties'), S.code) + codes.map(c => opt(c, countyName(c), S.code)).join('');
+  const cities = S.code && uatsByCounty.has(S.code) ? [...new Set(uatsByCounty.get(S.code).map(p => p.dataset.name))]
+               : [...new Set(items().filter(x => x.code === S.code).map(x => x.city))];
+  cities.sort((a, b) => a.localeCompare(b, 'ro'));
+  $('#f-city').innerHTML = opt('', t('all_cities'), S.city) + cities.map(c => opt(c, c, S.city)).join('');
+  $('#f-city').disabled = !S.code;
+}
+function filtered() {
+  const q = fold($('#q').value.trim());
+  let shown = items().filter(x => (!S.code || x.code === S.code) && (!S.city || x.city === S.city)
+    && (!q || fold(x.name + ' ' + x.address + ' ' + x.city).includes(q)));
+  if (S.near && myPos) shown = shown.map(x => [x, km(myPos, x)]).sort((a, b) => a[1] - b[1]).map(a => a[0]);
+  return shown;
+}
+let loadingMsg = '';
+function renderList() {
+  const list = $('#list');
+  if (loadingMsg) { list.innerHTML = `<li class="item msg"><div class="sub">${loadingMsg}</div></li>`; $('#count').textContent = ''; paintMap([]); return; }
+  const all = items(), shown = filtered(), vis = shown.slice(0, 300);
+  const swipeable = S.group === 'salvate' && S.cat === 'favorite';
+  $('#favActions').hidden = !(swipeable && all.length);
+  $('#count').textContent = t('count')(shown.length, all.length);
+  list.innerHTML = vis.length ? vis.map(x => {
+    const i = all.indexOf(x);
+    const row = `<div class="item" role="option" tabindex="0" data-i="${i}" aria-selected="${x === S.selected}">
+      <div class="cat-ic">${ICON[catOf(x)]}</div>
+      <div><div class="name">${esc(x.name)}</div><div class="sub">${esc([x.city, x.address].filter(Boolean).join(' · '))}</div></div>
+      ${myPos && S.near ? `<span class="dist">${fmtKm(km(myPos, x))}</span>` : ''}
+      <button type="button" class="fav-btn${isFav(x) ? ' on' : ''}" data-i="${i}" aria-label="${t(isFav(x) ? 'fav_remove' : 'fav_add')}">${isFav(x) ? STAR_ON : STAR_OFF}</button>
+    </div>`;
+    return swipeable ? `<li class="swipe" data-i="${i}"><span class="swipe-del">${esc(t('swipe_remove'))}</span>${row}</li>` : `<li>${row}</li>`;
+  }).join('') + (shown.length > vis.length ? `<li class="item msg"><div class="sub">${t('more')(shown.length - vis.length)}</div></li>` : '')
+    : `<li class="item msg"><div class="sub">${S.group === 'salvate' && !all.length ? t(S.cat === 'favorite' ? 'fav_empty' : 'recent_empty') : t('none')}</div></li>`;
+  paintMap(shown);
+}
+function showDetail() {
+  const x = S.selected, d = $('#detail');
+  d.classList.toggle('open', !!x); $('#sheet-bg').classList.toggle('open', !!x);
+  if (!x) return;
+  // traseu Google Maps: fără „origin”, Google pornește din poziția curentă a telefonului
+  const route = `https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lon}`;
+  const web = x.website ? (/^https?:/.test(x.website) ? x.website : 'https://' + x.website) : '';
+  d.innerHTML = `<div class="grip"></div><button type="button" class="close-x" aria-label="${t('close')}">✕</button>
+    <div class="dhead"><div class="cat-ic">${ICON[catOf(x)]}</div>
+      <div><h2>${esc(x.name)}</h2><div class="meta">${esc(t('c')[catOf(x)])}${x.extra === 'opera' ? ' · ' + t('opera') : ''} · ${esc([x.city, countyName(x.code)].filter(Boolean).join(', '))}${myPos && S.near ? ' · ' + fmtKm(km(myPos, x)) : ''}</div></div>
+      <div class="fav-row"><button type="button" class="fav-btn${isFav(x) ? ' on' : ''}" aria-label="${t(isFav(x) ? 'fav_remove' : 'fav_add')}">${esc(t(isFav(x) ? 'fav_in_btn' : 'fav_add_btn'))}</button></div></div>
+    ${x.address ? `<h3>${t('h_address')}</h3><p>${esc(x.address)}, ${esc(x.city)}</p>` : ''}
+    ${x.info ? `<h3>${t('h_info')}</h3><p>${esc(x.info)}</p>` : ''}
+    <div class="actions">
+      <a href="${route}" target="_blank" rel="noopener">${t('route')}</a>
+      ${x.wiki ? `<a href="${esc(x.wiki)}" target="_blank" rel="noopener">${t('wiki')}</a>` : ''}
+      ${web ? `<a href="${esc(web)}" target="_blank" rel="noopener">${t('site')} ↗</a>` : ''}
+    </div>
+    <p class="srcnote">${t('official')}: ${govLinks(GOV_CAT[catOf(x)] || GOV_GROUP[groupOf(x)] || ['gov'])}</p>
+    ${x.osm ? `<p class="srcnote">© <a href="https://www.openstreetmap.org/${esc(x.osm)}" target="_blank" rel="noopener">OpenStreetMap</a> contributors</p>`
+            : x.extra === 'helpnet' ? `<p class="srcnote">Sursa: <a href="https://www.helpnet.ro/farmaciile-helpnet" target="_blank" rel="noopener">helpnet.ro</a></p>`
+            : x.extra === 'homeo' ? `<p class="srcnote">Sursa: <a href="https://homeo.ro/lista-farmacii-homeopate" target="_blank" rel="noopener">homeo.ro</a></p>`
+            : x.extra === 'catena' ? `<p class="srcnote">Sursa: <a href="https://www.catena.ro/harta-farmacii" target="_blank" rel="noopener">catena.ro</a></p>`
+            : x.extra === 'drmax' ? `<p class="srcnote">Sursa: <a href="https://www.drmax.ro/farmacii" target="_blank" rel="noopener">drmax.ro</a></p>`
+            : x.extra === 'dona' ? `<p class="srcnote">Sursa: <a href="https://dona.ro/farmacii" target="_blank" rel="noopener">dona.ro</a></p>` : ''}`;
+}
+function select(i) {
+  const x = items()[+i];
+  if (!x) return;
+  tagOrigin(x);
+  S.selected = x;
+  document.querySelectorAll('#list .item[data-i]').forEach(li => li.setAttribute('aria-selected', li.dataset.i === String(i)));
+  pushRecent(x);
+  showDetail();
+  $('#detail').scrollTop = 0;
+  if (S.group === 'salvate' && S.cat === 'recente') renderList();
+}
+function closeDetail() {
+  S.selected = null;
+  document.querySelectorAll('#list .item[aria-selected="true"]').forEach(li => li.setAttribute('aria-selected', 'false'));
+  showDetail();
+}
+$('#sheet-bg').addEventListener('click', closeDetail);
+$('#detail').addEventListener('click', e => {
+  if (e.target.closest('.close-x')) { closeDetail(); return; }
+  if (e.target.closest('.fav-btn')) {
+    toggleFav(S.selected);
+    const b = $('#detail .fav-btn');
+    b.classList.toggle('on', isFav(S.selected));
+    b.textContent = t(isFav(S.selected) ? 'fav_in_btn' : 'fav_add_btn');
+    b.setAttribute('aria-label', t(isFav(S.selected) ? 'fav_remove' : 'fav_add'));
+    if (S.group === 'salvate') renderList();
+  }
+});
+
+/* ---------- navigare: grupuri și categorii ---------- */
+// rânduri personalizate pentru subnav (altfel: implicit, câte 4 pe rând, cu împachetare automată)
+const SUBNAV_ROWS = {natura: [3, 4]};   // parcuri/zoo/botanice pe primul rând, stadioane/patinoare/baze sportive/bazine pe al doilea
+const tabBtn = c => `<button class="tab" role="tab" data-cat="${c}" aria-selected="${c === S.cat}">${ICON[c]}<span>${esc(t('c')[c])}</span></button>`;
+function renderNav() {
+  $('#groups').innerHTML = Object.keys(GROUPS).map(g =>
+    `<button class="group${g === 'salvate' ? ' fab' : ''}" role="tab" data-group="${g}" aria-selected="${g === S.group}"><span class="gpill">${ICON[g]}</span><span>${esc(t('g')[g])}</span></button>`).join('');
+  $('#gbar').dataset.group = S.group;
+  document.body.dataset.group = S.group;
+  const cats = GROUPS[S.group], split = SUBNAV_ROWS[S.group];
+  let rows = [cats];
+  if (split) { rows = []; let i = 0; for (const n of split) { rows.push(cats.slice(i, i + n)); i += n; } if (i < cats.length) rows.push(cats.slice(i)); }
+  $('#subnav').innerHTML = rows.map(row => `<div class="subnav-row" style="grid-template-columns:repeat(${split ? row.length : 4},minmax(0,1fr))">${row.map(tabBtn).join('')}</div>`).join('');
+}
+async function show(group, cat) {
+  S.group = group; S.cat = cat; lastCat[group] = cat; S.selected = null;
+  try { localStorage.setItem('ls_tab', JSON.stringify({group, cat})); } catch (e) {}
+  renderNav();
+  $('#q').value = '';
+  $('#list').scrollTop = 0;
+  window.scrollTo(0, 0);
+  if (group === 'salvate') { fillSelects(); renderList(); showDetail(); relabelUpdated(); return; }
+  if (!DATA[group]) {
+    loadingMsg = t('loading'); renderList(); showDetail();
+    try { await loadGroup(group); loadingMsg = ''; } catch (e) { loadingMsg = t('load_err'); }
+    if (S.group !== group) return;
+  }
+  if (cat === 'metrou' && S.code !== 'B') { setLocation('B', '', true); relabelUpdated(); return; }   // metroul e doar în București
+  fillSelects(); renderList(); showDetail(); relabelUpdated();
+}
+$('#groups').addEventListener('click', e => { const b = e.target.closest('.group'); if (b) show(b.dataset.group, lastCat[b.dataset.group]); });
+$('#subnav').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) show(S.group, b.dataset.cat); });
+$('#list').addEventListener('click', e => {
+  const favBtn = e.target.closest('.fav-btn');
+  if (favBtn) { toggleFav(items()[+favBtn.dataset.i]); renderList(); return; }
+  const li = e.target.closest('.item[data-i]'); if (li) select(li.dataset.i);
+});
+$('#list').addEventListener('keydown', e => { const li = e.target.closest('.item[data-i]'); if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(li.dataset.i); } });
+
+/* tragere spre stânga pe un favorit (ca la eActivitati): apare „Elimină” pe roșu; peste ~35% din lățime (sau o tragere rapidă) se elimină */
+(function(){
+  const box = $('#list');
+  let sw = null;   // {el, row, x0, y0, dx, t0, horiz}
+  box.addEventListener('touchstart', e => {
+    const el = e.target.closest('.swipe'); if (!el || e.touches.length !== 1) return;
+    sw = {el, row: el.querySelector('.item'), x0: e.touches[0].clientX, y0: e.touches[0].clientY, dx: 0, t0: Date.now(), horiz: null};
+    sw.row.style.transition = 'none';
+  }, {passive: true});
+  box.addEventListener('touchmove', e => {
+    if (!sw) return;
+    const dx = e.touches[0].clientX - sw.x0, dy = e.touches[0].clientY - sw.y0;
+    if (sw.horiz === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) sw.horiz = Math.abs(dx) > Math.abs(dy);
+    if (!sw.horiz) return;
+    e.preventDefault();
+    sw.dx = Math.min(0, dx);
+    sw.row.style.transform = `translateX(${sw.dx}px)`;
+    sw.el.classList.toggle('armed', -sw.dx > sw.el.offsetWidth * 0.35);
+  }, {passive: false});
+  function end(){
+    if (!sw) return;
+    const s = sw; sw = null;
+    s.row.style.transition = 'transform .2s ease';
+    const fast = -s.dx > 60 && Date.now() - s.t0 < 250;
+    if (s.horiz && (-s.dx > s.el.offsetWidth * 0.35 || fast)) {
+      s.row.style.transform = 'translateX(-110%)';
+      s.el.style.transition = 'opacity .2s .1s'; s.el.style.opacity = '0';
+      setTimeout(() => { toggleFav(items()[+s.el.dataset.i]); renderList(); }, 280);
+    } else {
+      s.row.style.transform = ''; s.el.classList.remove('armed');
+    }
+    if (s.horiz) {   // după o tragere nu se deschide fișa locului
+      const stop = ev => { ev.stopPropagation(); ev.preventDefault(); };
+      document.addEventListener('click', stop, {capture: true, once: true});
+      setTimeout(() => document.removeEventListener('click', stop, {capture: true}), 350);
+    }
+  }
+  box.addEventListener('touchend', end);
+  box.addEventListener('touchcancel', end);
+})();
+$('#f-county').addEventListener('change', e => setLocation(e.target.value, ''));
+$('#f-city').addEventListener('change', e => setLocation(S.code, e.target.value));
+$('#q').addEventListener('input', () => { renderList(); $('#list').scrollTop = 0; });
+
+/* ---------- Lângă mine ---------- */
+function relabelNear() {
+  const b = $('#near-btn');
+  b.innerHTML = ICON.pin;                         // doar simbolul; textul rămâne pentru cititoarele de ecran
+  b.title = S.near ? t('near_on') : t('near_me'); b.setAttribute('aria-label', b.title);
+  b.setAttribute('aria-pressed', S.near);
+  $('#near-msg').textContent = S.nearState ? t('near_' + S.nearState) : '';
+}
+$('#near-btn').addEventListener('click', () => {
+  if (S.near) { S.near = false; S.nearState = ''; relabelNear(); renderList(); return; }
+  if (!navigator.geolocation) { S.nearState = 'err'; relabelNear(); return; }
+  S.nearState = 'wait'; relabelNear();
+  // prima cerere poate expira cât timp utilizatorul citește fereastra de permisiune Android:
+  // timp mai lung (30 s) și, la expirare, încă o încercare înainte de mesajul de eroare
+  const ask = retry => navigator.geolocation.getCurrentPosition(p => {
+    myPos = {lat: p.coords.latitude, lon: p.coords.longitude}; S.near = true; S.nearState = 'ok';
+    relabelNear();
+    const u = uatAt(myPos.lat, myPos.lon);          // județul în care se află utilizatorul se alege automat
+    if (u) setLocation(u.code, items().some(x => x.code === u.code && x.city === u.name) ? u.name : '', true); else renderList();   // județul și, dacă are locuri în categorie, localitatea
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }, err => {
+    if (retry && err && err.code !== 1) { ask(false); return; }   // 1 = permisiune refuzată: fără reîncercare
+    S.nearState = 'err'; relabelNear();
+  }, {enableHighAccuracy: false, timeout: 30000, maximumAge: 300000});
+  ask(true);
+});
+
+/* ---------- limbă, temă, informații ---------- */
+function relabelUpdated() {
+  const v = DATA[S.group] && DATA[S.group].version;
+  $('#updated').textContent = v ? `${t('updated')} ${v.replace('T', ' ')} · ${t('src')}` : t('src');
+}
+function renderAll() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  $('#lang-code').textContent = lang.toUpperCase();
+  document.querySelectorAll('#lang-menu [data-l]').forEach(b => b.setAttribute('aria-selected', b.dataset.l === lang));
+  $('#theme-btn').title = t('theme'); $('#theme-btn').setAttribute('aria-label', t('theme'));
+  $('#about-btn').title = t('about'); $('#about-btn').setAttribute('aria-label', t('about'));
+  $('#q').placeholder = t('search'); $('#q').setAttribute('aria-label', t('search'));
+  $('#mapsrc').textContent = t('map_src');
+  $('#footer').textContent = `eDiscoverSense @ ${APP_VERSION}`;
+  $('#favShare').innerHTML = SHARE_ICON + `<span>${esc(t('fav_share'))}</span>`;
+  renderNav(); relabelNear(); fillSelects(); renderList(); showDetail(); relabelUpdated();
+}
+const langMenu = open => { $('#lang-menu').hidden = !open; $('#lang').setAttribute('aria-expanded', open); };
+$('#lang').addEventListener('click', e => { e.stopPropagation(); langMenu($('#lang-menu').hidden); });
+$('#lang-menu').addEventListener('click', e => {
+  const b = e.target.closest('[data-l]'); if (!b) return;
+  langMenu(false);
+  if (b.dataset.l === lang) return;
+  lang = b.dataset.l;
+  try { localStorage.setItem('ls_lang', lang); } catch (e) {}
+  renderAll();
+});
+document.addEventListener('click', e => { if (!e.target.closest('.langwrap')) langMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') langMenu(false); });
+$('#theme-btn').addEventListener('click', () => {
+  const cur = document.documentElement.dataset.theme;
+  const dark = cur ? cur === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+  try { localStorage.setItem('ls_theme', document.documentElement.dataset.theme); } catch (e) {}
+});
+function showAbout() {
+  const d = $('#about');
+  $('.about-body', d).innerHTML = `
+    <h2>eDiscoverSense</h2><div class="ver">${t('version')} ${esc(APP_VERSION)}</div>
+    <p>${t('about_text')}</p>
+    <h3>${t('about_h_src')}</h3><ul>${t('about_src').map(x => `<li>${esc(x)}</li>`).join('')}<li><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">openstreetmap.org/copyright</a></li></ul>
+    <h3>${t('about_h_gov')}</h3><p>${esc(t('about_nogov'))}</p>
+    <ul>${['edu', 'cult', 'ms', 'cnas', 'dsu', 'ansvsa', 'sport', 'mediu', 'mt', 'cfr', 'metrorex', 'gov', 'data'].map(k => `<li>${govLinks([k])} – ${GOV[k][1].replace(/^https:\/\/(www\.)?/, '')}</li>`).join('')}</ul>
+    <h3>${t('about_h_disc')}</h3><p>${t('about_disc')}</p>
+    <h3>${t('about_h_priv')}</h3><p>${t('about_priv')}</p>
+    <p class="about-contact">${t('contact')}: <a href="mailto:${CONTACT}">${CONTACT}</a></p>
+    <h3 id="other-apps-h" hidden>${t('about_h_apps')}</h3><ul id="other-apps"></ul>
+    <div class="about-actions">
+      <a href="${PRIVACY_URL}" target="_blank" rel="noopener">${t('about_policy')}</a>
+      ${window.NativeApp ? `<button type="button" class="about-ads">${t('about_ads')}</button>` : ''}
+    </div>`;
+  $('.about-close', d).textContent = t('close');
+  d.showModal();
+  fetch('https://silviuinf.github.io/esense-apps/apps.json').then(r => r.json()).then(data => {
+    const list = (data.apps || []).filter(a => a.id !== 'ediscoversense');
+    $('#other-apps').innerHTML = list.map(a => {
+      const desc = a.desc[lang] || a.desc.en || a.desc.ro || '';
+      return `<li><a href="${esc(a.url || 'https://play.google.com/store/apps/details?id=' + a.package)}" target="_blank" rel="noopener">${esc(a.name)}</a> – ${esc(desc)}</li>`;
+    }).join('');
+    $('#other-apps-h').hidden = false;
+  }).catch(() => {});
+}
+$('#about-btn').addEventListener('click', showAbout);
+$('#about .about-close').addEventListener('click', () => $('#about').close());
+$('#about').addEventListener('click', e => {
+  if (e.target.closest('.about-ads') && window.NativeApp) window.NativeApp.privacyOptions().catch(() => {});   // formularul Google de consimțământ
+  else if (e.target === $('#about')) $('#about').close();
+});
+
+/* butonul Înapoi (viitoarea aplicație Android): urcă un nivel; false = nu mai e nimic de închis */
+window.appBack = function () {
+  if (S.selected) { closeDetail(); return true; }
+  if ($('#q').value) { $('#q').value = ''; renderList(); return true; }
+  if (S.city) { setLocation(S.code, ''); return true; }
+  if (S.code) { setLocation('', ''); return true; }
+  if (window.scrollY > 40) { window.scrollTo({top: 0, behavior: 'smooth'}); return true; }
+  return false;
+};
+
+/* ---------- pornire ---------- */
+if (HAS_MAP) {
+  mapEl = buildMap(); $('#mapslot').appendChild(mapEl); requestAnimationFrame(() => { mapEl._fit(); renderList(); });
+  // în aplicație, la prima pornire pagina poate fi încă ascunsă (ecranul de pornire, formularul Google de consimțământ): harta se redimensionează când devine vizibilă
+  const refit = () => { if (mapEl._needFit && document.visibilityState === 'visible') { mapEl._fit(); paintMap(filtered()); } };
+  addEventListener('resize', refit); document.addEventListener('visibilitychange', refit); addEventListener('focus', refit);
+  [800, 2500, 6000].forEach(ms => setTimeout(refit, ms));
+  document.addEventListener('click', () => setTimeout(refit, 50), true);
+}
+renderAll();
+show(S.group, S.cat);
+</script>
+<!-- varianta web: memorie offline + indicație de instalare pe iPhone (doar în Safari, cât aplicația nu e instalată) -->
+<style>
+#ios-install{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:10px;align-items:flex-start;
+  background:var(--surface,#fff);color:var(--text,#18202b);border:1px solid var(--border,#d9dee6);border-radius:14px;padding:12px 14px;
+  box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:13.5px;line-height:1.4}
+#ios-install b{display:block;margin-bottom:2px}
+#ios-install button{flex:none;appearance:none;border:0;background:none;color:inherit;font-size:20px;line-height:1;padding:0 2px;cursor:pointer}
+#ios-install .share{display:inline-block;vertical-align:-3px;width:16px;height:16px}
+</style>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+(function () {
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  let seen = false; try { seen = localStorage.getItem('ios_install_tip') === '1'; } catch (e) {}
+  if (!ios || installed || seen) return;
+  const ro = (typeof lang === 'string' ? lang : (navigator.language || '')).startsWith('ro');
+  const share = '<svg class="share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+  const box = document.createElement('div');
+  box.id = 'ios-install';
+  box.innerHTML = ro
+    ? `<div><b>Instalează aplicația pe iPhone</b>Apasă ${share} Partajează, apoi „Adaugă pe ecranul principal”.</div><button type="button" aria-label="Închide">×</button>`
+    : `<div><b>Install the app on your iPhone</b>Tap ${share} Share, then “Add to Home Screen”.</div><button type="button" aria-label="Close">×</button>`;
+  box.querySelector('button').onclick = () => { box.remove(); try { localStorage.setItem('ios_install_tip', '1'); } catch (e) {} };
+  document.body.appendChild(box);
+})();
+</script>
+
+</body>
+</html>
