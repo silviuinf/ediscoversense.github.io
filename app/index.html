@@ -102,6 +102,11 @@ main{max-width:760px;margin:0 auto;padding:6px 16px 4px}
 .svcmap .maptools button img.ro-ic{width:19px;height:14px;object-fit:contain}
 .svcmap button.m-homeo{position:absolute;top:10px;left:10px;display:none;color:#2e9e6b;border-color:#2e9e6b}
 .svcmap button.m-homeo.on{background:#2e9e6b;color:#fff;border-color:#2e9e6b}
+.homeo-row{padding:0 0 8px}
+.homeo-row .chip{display:inline-flex;align-items:center;gap:6px;appearance:none;font:inherit;font-size:13px;font-weight:600;border:1px solid #2e9e6b;color:#2e9e6b;background:var(--surface);border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.homeo-row .chip svg{width:16px;height:16px;flex:none}
+.homeo-row .chip .n{font-weight:500;opacity:.8}
+.homeo-row .chip[aria-pressed="true"]{background:#2e9e6b;color:#fff}
 .svcmap .maplabel{position:absolute;left:12px;bottom:8px;font-size:12px;font-weight:700;color:var(--ga)}
 .svcmap .maptip{position:absolute;display:none;pointer-events:none;z-index:5;background:#333;color:#fff;padding:5px 9px;border-radius:6px;font-size:12px;line-height:1.35;white-space:nowrap}
 .svcmap .maptip small{display:block;opacity:.8}
@@ -224,6 +229,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:4px 16px calc
   <p class="mapsrc" id="mapsrc"></p>
   <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="q" autocomplete="off"></div>
   <div class="toolrow"><button type="button" id="near-btn" aria-pressed="false"></button><select id="f-county"></select><select id="f-city"></select></div>
+  <div class="homeo-row" id="homeoRow" hidden><button type="button" class="chip" id="homeoChip" aria-pressed="false"></button></div>
   <div id="near-msg"></div>
   <div class="fav-actions" id="favActions" hidden><button type="button" class="btn-share" id="favShare"></button></div>
   <div class="count" id="count"></div>
@@ -238,7 +244,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:4px 16px calc
 <script src="harta.romania.js"></script>
 <script>
 /* ---------- configurare ---------- */
-const APP_VERSION = '2026.v1.0.17';
+const APP_VERSION = '2026.v1.0.18';
 const LOCAL_DATA = 'site/';      // listele locale (aceleași fișiere care se urcă pe GitHub)
 const PRIVACY_URL = 'https://silviuinf.github.io/ediscoversense.github.io/privacy.html';
 const REMOTE_BASE = 'https://silviuinf.github.io/ediscoversense.github.io/';   // depozitul GitHub: version.json și <grup>.json direct în rădăcină
@@ -328,7 +334,7 @@ const I18N = {
     search: 'Caută după nume sau adresă…', count: (n, total) => `${n} din ${total}`, more: n => `… și încă ${n}. Restrângeți căutarea (județ, localitate, nume).`,
     none: 'Nimic găsit pentru filtrele alese.', loading: 'Se încarcă lista…', load_err: 'Lista nu a putut fi încărcată.',
     pick: 'Alege un loc din listă pentru detalii.', h_address: 'Adresă', h_phone: 'Telefon', h_hours: 'Program', h_web: 'Site',
-    call: 'Sună', map: 'Hartă', web: 'Site', reset_map: 'Toată țara', homeo_only: 'Farmacii cu produse homeopate', map_src: 'Sursa hărții: mapchart.net', here: n => `${n} locuri aici`,
+    call: 'Sună', map: 'Hartă', web: 'Site', reset_map: 'Toată țara', homeo_chip: 'Farmacii homeopate', homeo_only: 'Farmacii cu produse homeopate', map_src: 'Sursa hărții: mapchart.net', here: n => `${n} locuri aici`,
     updated: 'Date actualizate:', src: 'Date: © OpenStreetMap contributors (ODbL)', opera: 'Operă',
     theme: 'Temă luminoasă / întunecată', about: 'Informații', close: 'Închide', version: 'Versiunea', contact: 'Contact',
     about_text: 'eDiscoverSense este o aplicație independentă și gratuită care arată, pe harta României, școlile, instituțiile de cultură, unitățile medicale, bazele sportive și locurile din natură, cu căutare după județ, localitate sau lângă tine.',
@@ -357,7 +363,7 @@ const I18N = {
     search: 'Search by name or address…', count: (n, total) => `${n} of ${total}`, more: n => `… and ${n} more. Narrow the search (county, locality, name).`,
     none: 'Nothing found for the selected filters.', loading: 'Loading the list…', load_err: 'The list could not be loaded.',
     pick: 'Pick a place from the list to see details.', h_address: 'Address', h_phone: 'Phone', h_hours: 'Opening hours', h_web: 'Website',
-    call: 'Call', map: 'Map', web: 'Website', reset_map: 'Whole country', homeo_only: 'Homeopathic pharmacies', map_src: 'Map source: mapchart.net', here: n => `${n} places here`,
+    call: 'Call', map: 'Map', web: 'Website', reset_map: 'Whole country', homeo_chip: 'Homeopathic', homeo_only: 'Homeopathic pharmacies', map_src: 'Map source: mapchart.net', here: n => `${n} places here`,
     updated: 'Data updated:', src: 'Data: © OpenStreetMap contributors (ODbL)', opera: 'Opera',
     theme: 'Light / dark theme', about: 'Information', close: 'Close', version: 'Version', contact: 'Contact',
     about_text: 'eDiscoverSense is an independent, free app that shows schools, cultural institutions, medical units, sports facilities and nature spots on the map of Romania, with search by county, locality or near you.',
@@ -386,7 +392,7 @@ const I18N = {
     search: 'Rechercher par nom ou adresse…', count: (n, total) => `${n} sur ${total}`, more: n => `… et ${n} de plus. Affinez la recherche.`,
     none: 'Aucun résultat pour ces filtres.', loading: 'Chargement de la liste…', load_err: 'La liste n’a pas pu être chargée.',
     pick: 'Choisissez un lieu dans la liste pour voir les détails.', h_address: 'Adresse', h_phone: 'Téléphone', h_hours: 'Horaires', h_web: 'Site',
-    call: 'Appeler', map: 'Carte', web: 'Site', reset_map: 'Tout le pays', homeo_only: 'Pharmacies homéopathiques', map_src: 'Source de la carte : mapchart.net', here: n => `${n} lieux ici`,
+    call: 'Appeler', map: 'Carte', web: 'Site', reset_map: 'Tout le pays', homeo_chip: 'Homéopathie', homeo_only: 'Pharmacies homéopathiques', map_src: 'Source de la carte : mapchart.net', here: n => `${n} lieux ici`,
     updated: 'Données mises à jour :', src: 'Données : © contributeurs OpenStreetMap (ODbL)', opera: 'Opéra',
     theme: 'Thème clair / sombre', about: 'Informations', close: 'Fermer', version: 'Version', contact: 'Contact',
     about_text: 'eDiscoverSense est une application indépendante et gratuite qui montre, sur la carte de la Roumanie, les écoles, les institutions culturelles, les unités médicales, les installations sportives et les lieux de nature, avec recherche par département, localité ou près de vous.',
@@ -415,7 +421,7 @@ const I18N = {
     search: 'Nach Name oder Adresse suchen…', count: (n, total) => `${n} von ${total}`, more: n => `… und ${n} weitere. Suche eingrenzen.`,
     none: 'Keine Treffer für diese Filter.', loading: 'Liste wird geladen…', load_err: 'Die Liste konnte nicht geladen werden.',
     pick: 'Wählen Sie einen Ort aus der Liste.', h_address: 'Adresse', h_phone: 'Telefon', h_hours: 'Öffnungszeiten', h_web: 'Website',
-    call: 'Anrufen', map: 'Karte', web: 'Website', reset_map: 'Ganzes Land', homeo_only: 'Homöopathische Apotheken', map_src: 'Kartenquelle: mapchart.net', here: n => `${n} Orte hier`,
+    call: 'Anrufen', map: 'Karte', web: 'Website', reset_map: 'Ganzes Land', homeo_chip: 'Homöopathie', homeo_only: 'Homöopathische Apotheken', map_src: 'Kartenquelle: mapchart.net', here: n => `${n} Orte hier`,
     updated: 'Daten aktualisiert:', src: 'Daten: © OpenStreetMap-Mitwirkende (ODbL)', opera: 'Oper',
     theme: 'Helles / dunkles Design', about: 'Informationen', close: 'Schließen', version: 'Version', contact: 'Kontakt',
     about_text: 'eDiscoverSense ist eine unabhängige, kostenlose App, die Schulen, Kultureinrichtungen, medizinische Einrichtungen, Sportstätten und Naturorte auf der Karte Rumäniens zeigt – mit Suche nach Kreis, Ort oder in Ihrer Nähe.',
@@ -444,7 +450,7 @@ const I18N = {
     search: 'Cerca per nome o indirizzo…', count: (n, total) => `${n} su ${total}`, more: n => `… e altri ${n}. Restringi la ricerca.`,
     none: 'Nessun risultato per i filtri scelti.', loading: 'Caricamento dell’elenco…', load_err: 'Impossibile caricare l’elenco.',
     pick: 'Scegli un luogo dall’elenco per i dettagli.', h_address: 'Indirizzo', h_phone: 'Telefono', h_hours: 'Orari', h_web: 'Sito',
-    call: 'Chiama', map: 'Mappa', web: 'Sito', reset_map: 'Tutto il paese', homeo_only: 'Farmacie omeopatiche', map_src: 'Fonte della mappa: mapchart.net', here: n => `${n} luoghi qui`,
+    call: 'Chiama', map: 'Mappa', web: 'Sito', reset_map: 'Tutto il paese', homeo_chip: 'Omeopatia', homeo_only: 'Farmacie omeopatiche', map_src: 'Fonte della mappa: mapchart.net', here: n => `${n} luoghi qui`,
     updated: 'Dati aggiornati:', src: 'Dati: © contributori OpenStreetMap (ODbL)', opera: 'Opera',
     theme: 'Tema chiaro / scuro', about: 'Informazioni', close: 'Chiudi', version: 'Versione', contact: 'Contatto',
     about_text: 'eDiscoverSense è un’app indipendente e gratuita che mostra sulla mappa della Romania scuole, istituzioni culturali, strutture sanitarie, impianti sportivi e luoghi naturali, con ricerca per distretto, località o vicino a te.',
@@ -545,7 +551,8 @@ let mapEl = null;
 const uatsByCounty = new Map();
 const MAP_ICON = '<img class="ro-ic" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAjCAYAAADSQImyAAAHhklEQVR4nM1Za2wcVxX+zr3z2Nn12k28E5MQJSlqS0kLFChKFApNKgQtJYCIbB4CCSGg8AtBQSkoZe3YSRuVCqWqePzKL0TlSFVVpa3CH1dKYidRKllK66qtKAQlmMZ2/d7XzL0Hndld23Hi2M3D5pNGO7NzZvY7595z7nfPAtcARl7NPe9B3pFDzhlMjG7NAM3agPLIKznETr7L437nbPj0J3vC/G3V69l33ixQN7r1GfzElYujLY+u6W858NWrPSDE5zpbR1/45H2vhQdePx0+Ue4Pnxo9kdv786r9B3diJkofBCdzXQ8Hyn/WJWfTuC381SM95rF3aspMnXHZ+0/gep+9GIwf33GuoyT2L67Np2+lbPNYHLkK9hOKcShLwS0TXLQeHGVhrdX241v++9s329FOHeiwN8wBiWI78jSAAXqs+dNfMRpNhu2zafKaprkcN1DgKBCICBNmugyi4ZzKfnjETr3iDDV/PQpHfpyGu7uEOGdhnTT5XokrMLCWQDLl4gZKOVO22LNt+PEHZBToRjlQJy8RORnuf7lRBQ9FbDCPgCEQy9xXUNqBQgWxSZOvC7Y8AMLtafJdeUZ+TuwZrMRl1H5GgVixKhofd2698Nj5brTqNhw2S3HganNuhvzx5s6/NajUQ+O2EE9zyRhYFvLVCJAG4MinBXMFsdzTBa7YlPI2K5Ar5wyw3Aeg55AXkLzPV27Glk2nfBFi85Kn9oKGEoVWbOa+0P9SlvxXprhoUCW95JczIFNB2C7hGTaNlNEjdnLnF4Z/d0Sq1Q50xNc8AkJe5iLDdFkJ3jUkPQFqaeQFRCVU4qwK/nQi7Ny2HbASRCyCpCbPRz2RjuX2tfnQdxer83fRl10nVJkju0o1rC/b6FHC47skrxbz/7K71Yfa6eyGVFOxyBc0VBDByAjc9IVGQEDskKNjjo84TuXbnxlsL1KVpuTPZbiM1GEcTqI/WYj+EJAXSEVZLvICBpwKR3a1yu4sR/oBqXA9yC84+nOJ0Rn8xW1Dmzm2pmtrQP53pXrUEndZQSAucWQVdKtIjCEM8FXlQWty2mYJ4JNNnbdqzz1FhFyZY6hLS96ygMHswqGI46FyJtogK7qsScJvvq0jEZeTXjwdvBW6d4zw+PcbyAsnuBgr0BWTfBlABiwjkQ4mgxyA8wsZOn1h1w88OF+scHlTieznHHIwwQVZjFaKvIA1iAzRWNF3kuhjATjMdCCjgzXEJUxzORmieSvlsoNAJqN8Z8wUXtox+KthkedUmynzITrsSMQxShxFVUm2suTrkEgS87vy8SreWJCTagwrP5vm0jNZClyeXXFXHJxISayeX/+rGyZZq6pQdw90VFrSld3TtnTRJUfU5YIla/nAZEX6EW0VstsxwCIr5JASW1e/Yukk5enc3lJvrrPgQdsIJlGMK0ofIMMWlu2qKlnYttpIHG15KnOnn/Ho3zQq1wroTvaxCnQoQ14ivlZ6CAikyohMloKP9jY/sVO494e/v68vt/9bOWvOjhan3u4Nu57558Z8KhkGWe1E9/eG+55Lwd1VRiQjsKLJzGD2yaWyjYaJ8EaaUvdHkIVVwbCBJiVV854ZkvVd0Olw3zdduH+OYJpjmBWtSgyGAw2PnKTEV4lIDkgiw1rg3hmd04rWZO5VbDzK4FsM7P/DeoAYhotcMSJpZvlQsiYQ20uFmmgNh3S6UWWkdSJGi+6IbjaoSjopKrIlDchVq1TG8cnV0Dqa40Bbsv2DjY6N2ImDAXluk0pLlZKSJaVpRXObwTYgj0q20jdli89UON514b3+NxecIifW7P1GmlN3lBDtz1Kgp7kknYhkWJcbDNgUuSpiM+gr5/Z73vv19CJbym5NF9tekPOTYde6CkctFnabB3d9BdGyJ7ZKWi8qjm1595ah30y/jYN+P9bGoqQXJFLvYW5Hhxhxb9jVGaqmPcN2XLoT+kaWS6ol5ZUCKtO3UaX1hCkc2ja854fzuxULSua6kVQmeagxjDrfH5rclCLvO2WOJCeuwwmWIMgKq1w4Kk2e5FpNxkN6SJKOsx2Nqp5OmsNDuOuSXFx0uyjRfxUdVjTTSNPgj0o2OueQlsSOalUqaVotmTpg05TSjSpwMuQrw+biOBcOTtjCIQ8OZSilJedUoghmun7ibPZKPdMlbVrakUc7Ouj02NqNvnI/4pJGAC+5V0aECpt6yxBzhVZNx0gkVdVJjjOUcqe59DJZHNVKDxTdSv+OwY5hsT+R2/88OOYI5kFN6pEG8t0JLhhVHYx3xCacJ62X5ECt2Uo8fNs/TjW/81Oj9JcriP8l0XSgv8bAxgz5nlQo2WAkUrhWr8pI9hqQHdZq1ei+byePbRva8/Dc9/cg72zHXUzDbUdqX73U29z191ibXzist0Qcpz3GUbkhdpdyu05Ixer90FvrnVh/L6tSn59E6QVjeZNHamMEO+VAbSXQxwCMMuyLY/H4L4+PpiZ3Yp1+F6tsK1qlSZyQkgZDPcr1HHx97ZMbJmLreUPN5+7FIzJtrw/Vf2K6df1fmcXsRTGeX/fHT73WfGDdrNOLB06cmbtxWQj/A64qh2eG9O/4AAAAAElFTkSuQmCC">';
 const HOMEO_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g transform="rotate(35 12 12)"><rect x="9" y="2" width="6" height="17" rx="3"/><rect x="8.2" y="0.3" width="7.6" height="3.2" rx="1.3"/></g><circle cx="18" cy="5" r="1.1"/><circle cx="20.2" cy="7.6" r="0.95"/><circle cx="16.3" cy="2.6" r="0.85"/></svg>';
-const HOMEO_QUERY = 'produse homeopate';
+let homeoOnly = false;   // doar farmaciile cu produse homeopate (extra = 'homeo', sursa homeo.ro)
+const onFarm = () => S.group === 'sanatate' && S.cat === 'farmacii';
 function buildMap() {
   const box = document.createElement('div');
   box.className = 'svcmap';
@@ -566,9 +573,9 @@ function buildMap() {
   });
   box.querySelector('.m-reset').addEventListener('click', () => setLocation('', ''));
   box.querySelector('.m-homeo').addEventListener('click', async () => {
-    const already = S.group === 'sanatate' && S.cat === 'farmacii' && fold($('#q').value.trim()) === fold(HOMEO_QUERY);
-    if (S.group !== 'sanatate' || S.cat !== 'farmacii') await show('sanatate', 'farmacii');
-    $('#q').value = already ? '' : HOMEO_QUERY;
+    const already = onFarm() && homeoOnly;
+    if (!onFarm()) await show('sanatate', 'farmacii');
+    homeoOnly = !already;
     renderList(); syncMapTools();
   });
   uatsG.addEventListener('mousemove', e => {
@@ -635,7 +642,7 @@ function syncMapTools() {
   const homeoBtn = mapEl.querySelector('.m-homeo');
   const onCat = S.group === 'sanatate' && S.cat === 'farmacii';
   homeoBtn.style.display = onCat ? 'flex' : 'none';
-  homeoBtn.classList.toggle('on', onCat && fold($('#q').value.trim()) === fold(HOMEO_QUERY));
+  homeoBtn.classList.toggle('on', onCat && homeoOnly);
   homeoBtn.title = t('homeo_only'); homeoBtn.setAttribute('aria-label', t('homeo_only'));
 }
 // UAT-ul (localitatea) de pe hartă în care cade o poziție GPS -> {code, name} sau null
@@ -723,14 +730,24 @@ function fillSelects() {
 }
 function filtered() {
   const q = fold($('#q').value.trim());
-  let shown = items().filter(x => (!S.code || x.code === S.code) && (!S.city || x.city === S.city)
+  const homeo = homeoOnly && onFarm();
+  let shown = items().filter(x => (!S.code || x.code === S.code) && (!S.city || x.city === S.city) && (!homeo || x.extra === 'homeo')
     && (!q || fold(x.name + ' ' + x.address + ' ' + x.city).includes(q)));
   if (S.near && myPos) shown = shown.map(x => [x, km(myPos, x)]).sort((a, b) => a[1] - b[1]).map(a => a[0]);
   return shown;
 }
 let loadingMsg = '';
+function syncHomeo() {
+  const row = $('#homeoRow'); row.hidden = !onFarm() || !!loadingMsg;
+  if (row.hidden) return;
+  const b = $('#homeoChip');
+  b.innerHTML = `${HOMEO_ICON}<span>${esc(t('homeo_chip'))}</span> <span class="n">${items().filter(x => x.extra === 'homeo').length}</span>`;
+  b.title = t('homeo_only'); b.setAttribute('aria-pressed', homeoOnly);
+}
+$('#homeoChip').addEventListener('click', () => { homeoOnly = !homeoOnly; S.selected = null; renderList(); showDetail(); syncMapTools(); $('#list').scrollTop = 0; });
 function renderList() {
   const list = $('#list');
+  syncHomeo();
   if (loadingMsg) { list.innerHTML = `<li class="item msg"><div class="sub">${loadingMsg}</div></li>`; $('#count').textContent = ''; paintMap([]); return; }
   const all = items(), shown = filtered(), vis = shown.slice(0, 300);
   const swipeable = S.group === 'salvate' && S.cat === 'favorite';
@@ -819,6 +836,7 @@ function renderNav() {
   $('#subnav').innerHTML = rows.map(row => `<div class="subnav-row" style="grid-template-columns:repeat(${split ? row.length : 4},minmax(0,1fr))">${row.map(tabBtn).join('')}</div>`).join('');
 }
 async function show(group, cat) {
+  if (S.group !== group || S.cat !== cat) homeoOnly = false;   // filtrul homeopat se oprește la schimbarea categoriei
   S.group = group; S.cat = cat; lastCat[group] = cat; S.selected = null;
   try { localStorage.setItem('ls_tab', JSON.stringify({group, cat})); } catch (e) {}
   renderNav();
@@ -988,6 +1006,7 @@ $('#about').addEventListener('click', e => {
 window.appBack = function () {
   if (S.selected) { closeDetail(); return true; }
   if ($('#q').value) { $('#q').value = ''; renderList(); return true; }
+  if (homeoOnly && onFarm()) { homeoOnly = false; renderList(); syncMapTools(); return true; }
   if (S.city) { setLocation(S.code, ''); return true; }
   if (S.code) { setLocation('', ''); return true; }
   if (window.scrollY > 40) { window.scrollTo({top: 0, behavior: 'smooth'}); return true; }
