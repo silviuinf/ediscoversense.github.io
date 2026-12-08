@@ -96,12 +96,15 @@ main{max-width:760px;margin:0 auto;padding:6px 16px 4px}
 .svcmap path:hover{filter:brightness(.93)}
 .svcmap circle{fill:var(--ga);stroke:#fff;pointer-events:none}
 .svcmap circle.me{fill:#1f6fd6;stroke:#fff}
-.svcmap .maptools{position:absolute;top:10px;right:10px}
-.svcmap .maptools button,.svcmap button.m-homeo{appearance:none;font:inherit;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:50%;width:28px;height:28px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.svcmap .maptools button svg,.svcmap button.m-homeo svg{width:16px;height:16px}
-.svcmap .maptools button img.ro-ic{width:19px;height:14px;object-fit:contain}
-.svcmap button.m-homeo{position:absolute;top:10px;left:10px;display:none;color:#2e9e6b;border-color:#2e9e6b}
-.svcmap button.m-homeo.on{background:#2e9e6b;color:#fff;border-color:#2e9e6b}
+/* butoanele hărții (filtru + Toată țara), mari, pe un rând deasupra hărții */
+.svcmapw{display:flex;align-items:flex-start;justify-content:center;gap:10px;margin:0 auto 4px;max-width:560px}
+.svcmapw .svcmap{flex:1;min-width:0;width:auto;margin:0}
+.mapbar{order:2;flex:none;width:44px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.mapbar button{appearance:none;font:inherit;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:50%;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.mapbar button svg{width:24px;height:24px;flex:none}
+.mapbar button img.ro-ic{width:28px;height:21px;object-fit:contain}
+.mapbar button.m-homeo{display:none;color:#2e9e6b;border-color:#2e9e6b;border-width:2px;}
+.mapbar button.m-homeo.on{background:#2e9e6b;color:#fff;border-color:#2e9e6b}
 .homeo-row{padding:0 0 8px}
 .homeo-row .chip{display:inline-flex;align-items:center;gap:6px;appearance:none;font:inherit;font-size:13px;font-weight:600;border:1px solid #2e9e6b;color:#2e9e6b;background:var(--surface);border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap}
 .homeo-row .chip svg{width:16px;height:16px;flex:none}
@@ -244,7 +247,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:4px 16px calc
 <script src="harta.romania.js"></script>
 <script>
 /* ---------- configurare ---------- */
-const APP_VERSION = '2026.v1.0.18';
+const APP_VERSION = '2026.v1.0.19';
 const LOCAL_DATA = 'site/';      // listele locale (aceleași fișiere care se urcă pe GitHub)
 const PRIVACY_URL = 'https://silviuinf.github.io/ediscoversense.github.io/privacy.html';
 const REMOTE_BASE = 'https://silviuinf.github.io/ediscoversense.github.io/';   // depozitul GitHub: version.json și <grup>.json direct în rădăcină
@@ -555,9 +558,11 @@ let homeoOnly = false;   // doar farmaciile cu produse homeopate (extra = 'homeo
 const onFarm = () => S.group === 'sanatate' && S.cat === 'farmacii';
 function buildMap() {
   const box = document.createElement('div');
-  box.className = 'svcmap';
-  box.innerHTML = `<svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid meet"><g class="uats">${svgUATs}</g><g class="dots"></g></svg>
-    <div class="maptools"><button type="button" class="m-reset">${MAP_ICON}</button></div><button type="button" class="m-homeo">${HOMEO_ICON}</button><div class="maplabel"></div><div class="maptip"></div>`;
+  box.className = 'svcmapw';
+  box.innerHTML = `<div class="mapbar"><button type="button" class="m-homeo">${HOMEO_ICON}</button><button type="button" class="m-reset">${MAP_ICON}</button></div>
+    <div class="svcmap"><svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid meet"><g class="uats">${svgUATs}</g><g class="dots"></g></svg>
+    <div class="maplabel"></div><div class="maptip"></div></div>`;
+  const card = box.querySelector('.svcmap');
   for (const p of box.querySelectorAll('.uats path')) {
     if (!p.id.includes('_')) continue;
     const code = p.id.split('_').pop().toUpperCase(), name = p.id.slice(0, p.id.lastIndexOf('_')).replaceAll('.', ' ');
@@ -583,7 +588,7 @@ function buildMap() {
     if (!p) { tip.style.display = 'none'; return; }
     const n = items().filter(x => x.code === p.dataset.code && x.city === p.dataset.name).length;
     tip.innerHTML = `<b>${esc(p.dataset.name)}</b>, ${esc(countyName(p.dataset.code))}<small>${t('here')(n)}</small>`;
-    const r = box.getBoundingClientRect();
+    const r = card.getBoundingClientRect();
     let x = e.clientX - r.left + 14, y = e.clientY - r.top + 14;
     tip.style.display = 'block';
     if (x + tip.offsetWidth > r.width - 4) x = e.clientX - r.left - tip.offsetWidth - 10;
@@ -592,7 +597,7 @@ function buildMap() {
   });
   uatsG.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
   box._fit = () => {
-    const svg = box.querySelector('svg'), paths = S.code ? (uatsByCounty.get(S.code) || []) : null;
+    const svg = card.querySelector('svg'), paths = S.code ? (uatsByCounty.get(S.code) || []) : null;
     let b = null;
     // harta țării întregi (fără județ ales) are geometria fixă: un singur getBBox() peste cele ~3000 de UAT-uri,
     // reținut o dată, în loc să fie recalculat la fiecare afișare a vederii „toată țara” (ex. la pornirea aplicației)
