@@ -1016,7 +1016,16 @@ show(S.group, S.cat);
 #ios-install .share{display:inline-block;vertical-align:-3px;width:16px;height:16px}
 </style>
 <script>
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  if (location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  // versiune nouă încărcată pe GitHub: noul service worker preia pagina -> reîncărcare o singură dată, ca să apară imediat
+  // (doar dacă pagina era deja controlată de o versiune mai veche; la prima instalare nu se reîncarcă)
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController && !reloaded) { reloaded = true; location.reload(); }
+  });
+}
 (function () {
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
