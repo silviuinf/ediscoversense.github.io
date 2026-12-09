@@ -1,6 +1,6 @@
 {
-  "versionCode": 16,
-  "versionName": "1.0.16",
+  "versionCode": 19,
+  "versionName": "1.0.19",
   "notes": {
     "ro": "filtru farmacii.homeopate. export lista favorite.",
     "en": "Filter homeopathic pharmacies. Export favorites list."
