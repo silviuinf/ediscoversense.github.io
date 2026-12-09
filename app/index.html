@@ -1050,6 +1050,15 @@ if ('serviceWorker' in navigator) {
     if (hadController && !reloaded) { reloaded = true; location.reload(); }
   });
 }
+// contor anonim: la prima deschidere a aplicației instalate (de pe ecranul principal) se trimite doar „+1” pentru această aplicație.
+// Nu se trimit date personale. Dacă nu e internet, se încearcă la următoarea deschidere.
+(function () {
+  const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  let counted = false; try { counted = localStorage.getItem('esense_install_counted') === '1'; } catch (e) {}
+  if (!installed || counted || location.protocol !== 'https:') return;
+  fetch('https://eactivitati-plata.silviuinf.workers.dev/i?app=ediscoversense', { method: 'POST', mode: 'no-cors', keepalive: true })
+    .then(() => { try { localStorage.setItem('esense_install_counted', '1'); } catch (e) {} }, () => {});
+})();
 (function () {
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
