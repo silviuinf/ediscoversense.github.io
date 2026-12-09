@@ -1052,13 +1052,21 @@ if ('serviceWorker' in navigator) {
 }
 // contor anonim: la prima deschidere a aplicației instalate se trimite doar „+1” pentru această aplicație (varianta Android web).
 // Pe Android, aplicațiile instalate din Chrome împart memoria site-ului, deci semnul „numărat” e separat pentru fiecare aplicație.
+// Se numără și imediat după „Instalează” (pe computer Chrome mută pagina în fereastra aplicației fără reîncărcare).
 (function () {
-  const installed = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: minimal-ui)').matches;
   const flag = 'esense_web_counted_ediscoversense';
-  let counted = false; try { counted = localStorage.getItem(flag) === '1'; } catch (e) {}
-  if (!installed || counted || location.protocol !== 'https:') return;
-  fetch('https://eactivitati-plata.silviuinf.workers.dev/i?app=ediscoversense_android', { method: 'POST', mode: 'no-cors', keepalive: true })
-    .then(() => { try { localStorage.setItem(flag, '1'); } catch (e) {} }, () => {});
+  const standalone = matchMedia('(display-mode: standalone)'), minimal = matchMedia('(display-mode: minimal-ui)');
+  let sending = false;
+  const count = () => {
+    let counted = false; try { counted = localStorage.getItem(flag) === '1'; } catch (e) {}
+    if (counted || sending || location.protocol !== 'https:') return;
+    sending = true;
+    fetch('https://eactivitati-plata.silviuinf.workers.dev/i?app=ediscoversense_android', { method: 'POST', mode: 'no-cors', keepalive: true })
+      .then(() => { try { localStorage.setItem(flag, '1'); } catch (e) {} }, () => { sending = false; });
+  };
+  if (standalone.matches || minimal.matches) count();
+  addEventListener('appinstalled', count);   // instalarea s-a făcut chiar acum, din pagina deschisă
+  standalone.addEventListener('change', e => { if (e.matches) count(); });
 })();
 // îndemn de instalare: în Chrome butonul „Instalează” (fereastra Chrome); în alte browsere, indicația din meniu; plus linkul din Google Play
 (function () {
