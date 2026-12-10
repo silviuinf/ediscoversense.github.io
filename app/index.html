@@ -247,7 +247,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:4px 16px calc
 <script src="harta.romania.js"></script>
 <script>
 /* ---------- configurare ---------- */
-const APP_VERSION = '2026.v1.0.19';
+const APP_VERSION = '2026.v1.0.20';
 const LOCAL_DATA = 'site/';      // listele locale (aceleași fișiere care se urcă pe GitHub)
 const PRIVACY_URL = 'https://silviuinf.github.io/ediscoversense.github.io/privacy.html';
 const REMOTE_BASE = 'https://silviuinf.github.io/ediscoversense.github.io/';   // depozitul GitHub: version.json și <grup>.json direct în rădăcină
@@ -776,7 +776,7 @@ function showDetail() {
   d.classList.toggle('open', !!x); $('#sheet-bg').classList.toggle('open', !!x);
   if (!x) return;
   // traseu Google Maps: fără „origin”, Google pornește din poziția curentă a telefonului
-  const route = `https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lon}`;
+  const route = `https://www.google.com/maps/dir/?api=1&destination=${Number(x.lat)},${Number(x.lon)}`;   // doar numere (datele vin de pe GitHub)
   const web = x.website ? (/^https?:/.test(x.website) ? x.website : 'https://' + x.website) : '';
   d.innerHTML = `<div class="grip"></div><button type="button" class="close-x" aria-label="${t('close')}">✕</button>
     <div class="dhead"><div class="cat-ic">${ICON[catOf(x)]}</div>
@@ -785,7 +785,7 @@ function showDetail() {
     ${x.address ? `<h3>${t('h_address')}</h3><p>${esc(x.address)}, ${esc(x.city)}</p>` : ''}
     ${x.info ? `<h3>${t('h_info')}</h3><p>${esc(x.info)}</p>` : ''}
     <div class="actions">
-      <a href="${route}" target="_blank" rel="noopener">${t('route')}</a>
+      <a href="${esc(route)}" target="_blank" rel="noopener">${t('route')}</a>
       ${x.wiki ? `<a href="${esc(x.wiki)}" target="_blank" rel="noopener">${t('wiki')}</a>` : ''}
       ${web ? `<a href="${esc(web)}" target="_blank" rel="noopener">${t('site')} ↗</a>` : ''}
     </div>
@@ -1027,8 +1027,27 @@ if (HAS_MAP) {
   [800, 2500, 6000].forEach(ms => setTimeout(refit, ms));
   document.addEventListener('click', () => setTimeout(refit, 50), true);
 }
+// La deschidere: se alege automat DOAR județul în care se află telefonul (fără localitate, multe nu au nimic în zonă,
+// și fără „Lângă mine”, ordonarea după distanță rămâne oprită).
+// Dacă utilizatorul a ales deja ceva (județ sau 📍) până vine poziția, alegerea lui rămâne.
+// Poziția nu pleacă de pe telefon: se compară doar cu harta județelor din aplicație.
+function autoCounty() {
+  if (!HAS_MAP || !navigator.geolocation || S.code) return;
+  navigator.geolocation.getCurrentPosition(p => {
+    const pos = {lat: p.coords.latitude, lon: p.coords.longitude};
+    let tries = 0;
+    const pick = () => {
+      if (S.code || S.near) return;
+      const u = uatAt(pos.lat, pos.lon);
+      if (u) setLocation(u.code, '', true);
+      else if (++tries < 4) setTimeout(pick, 1500);   // harta poate fi încă ascunsă (ecranul de pornire, formularul de consimțământ)
+    };
+    pick();
+  }, () => {}, {enableHighAccuracy: false, timeout: 30000, maximumAge: 600000});
+}
 renderAll();
 show(S.group, S.cat);
+autoCounty();
 </script>
 <!-- varianta web: memorie offline + indicație de instalare pe iPhone (doar în Safari, cât aplicația nu e instalată) -->
 <style>
