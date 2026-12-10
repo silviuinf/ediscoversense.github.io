@@ -1,6 +1,6 @@
-// Service worker comun pentru variantele web (iPhone) ale aplicațiilor eSense.
+// Service worker pentru varianta web Android (/web/) a aplicațiilor eSense.
 // Numele memoriei și lista fișierelor de bază sunt completate de scriptul de construire.
-const CACHE = 'ediscoversense_web-b1e00a103b';
+const CACHE = 'ediscoversense_web-3be5a362df';
 const CORE = ["./", "harta.romania.js", "index.html", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "site/version.json", "site/data/educatie.json", "site/data/natura.json", "site/data/sanatate.json", "site/data/util.json"];
 
 self.addEventListener('install', e => {
@@ -18,7 +18,9 @@ self.addEventListener('activate', e => {
 // Datele actualizabile de pe GitHub (în afara folderului aplicației) trec neatinse; aplicația le gestionează singură.
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || !req.url.startsWith(self.registration.scope)) return;
+  // folderele mari (sigle, steaguri) nu sunt copiate în /web/: se citesc din varianta iPhone, ../app/, și se păstrează tot aici
+  const shared = new URL('../app/', self.registration.scope).href;
+  if (req.method !== 'GET' || !(req.url.startsWith(self.registration.scope) || req.url.startsWith(shared))) return;
   const key = req.mode === 'navigate' ? './' : req;
   e.respondWith(caches.match(key, {ignoreSearch: true}).then(hit => hit || fetch(req).then(res => {
     if (res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
