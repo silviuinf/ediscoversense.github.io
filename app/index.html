@@ -212,6 +212,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:4px 16px calc
   /* tema întunecată: textul alb (2026-10-29) */
   @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--muted:#e8edf3} :root:not([data-theme="light"]) header h1 span, :root:not([data-theme="light"]) #lang-code, :root:not([data-theme="light"]) header .subline, :root:not([data-theme="light"]) .group>span:last-child, :root:not([data-theme="light"]) .sub, :root:not([data-theme="light"]) .meta, :root:not([data-theme="light"]) .count, :root:not([data-theme="light"]) .mapsrc, :root:not([data-theme="light"]) .srcnote, :root:not([data-theme="light"]) .srcnote a, :root:not([data-theme="light"]) footer, :root:not([data-theme="light"]) #detail h2, :root:not([data-theme="light"]) #detail h3, :root:not([data-theme="light"]) #detail a, :root:not([data-theme="light"]) #about h2, :root:not([data-theme="light"]) #about h3, :root:not([data-theme="light"]) #about a, :root:not([data-theme="light"]) #about .ver{color:#fff !important} }
   :root[data-theme="dark"]{--muted:#e8edf3} :root[data-theme="dark"] header h1 span, :root[data-theme="dark"] #lang-code, :root[data-theme="dark"] header .subline, :root[data-theme="dark"] .group>span:last-child, :root[data-theme="dark"] .sub, :root[data-theme="dark"] .meta, :root[data-theme="dark"] .count, :root[data-theme="dark"] .mapsrc, :root[data-theme="dark"] .srcnote, :root[data-theme="dark"] .srcnote a, :root[data-theme="dark"] footer, :root[data-theme="dark"] #detail h2, :root[data-theme="dark"] #detail h3, :root[data-theme="dark"] #detail a, :root[data-theme="dark"] #about h2, :root[data-theme="dark"] #about h3, :root[data-theme="dark"] #about a, :root[data-theme="dark"] #about .ver{color:#fff !important}
+#main.curio-on > :not(#curio){display:none!important}
 </style>
 </head>
 <body>
@@ -237,6 +238,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:4px 16px calc
   <div class="fav-actions" id="favActions" hidden><button type="button" class="btn-share" id="favShare"></button></div>
   <div class="count" id="count"></div>
   <ul class="list" id="list" role="listbox"></ul>
+  <section id="curio" hidden></section>
   <p class="srcnote" id="updated"></p>
 </main>
 <footer id="footer"></footer>
@@ -247,7 +249,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:4px 16px calc
 <script src="harta.romania.js"></script>
 <script>
 /* ---------- configurare ---------- */
-const APP_VERSION = '2026.v1.0.20';
+const APP_VERSION = '2026.v1.0.21';
 const LOCAL_DATA = 'site/';      // listele locale (aceleași fișiere care se urcă pe GitHub)
 const PRIVACY_URL = 'https://silviuinf.github.io/ediscoversense.github.io/privacy.html';
 const REMOTE_BASE = 'https://silviuinf.github.io/ediscoversense.github.io/';   // depozitul GitHub: version.json și <grup>.json direct în rădăcină
@@ -292,6 +294,9 @@ const ICON = {
   gari: P('<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l-2-4M15 21l2-4M8.5 14h.01M15.5 14h.01"/>'),
   metrou: P('<circle cx="12" cy="12" r="9"/><path d="M7.5 16V8.5l4.5 5 4.5-5V16"/>'),
   autogari: P('<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 10h16M7 21v-3M17 21v-3M7.5 14h.01M16.5 14h.01"/>'),
+  cu_stiati: P('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'),
+  cu_curiozitati: P('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13v2H6"/><path d="M10.5 8.5a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.9.6-.9 1.2v.4M12 14.5h.01"/>'),
+  cu_descopera: P('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'),
   piete: P('<path d="M3 9l2-5h14l2 5"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/>'),
   pin: P('<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
   salvate: P('<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>'),
@@ -319,7 +324,7 @@ const GROUPS = {
   sanatate: ['farmacii', 'spitale', 'policlinici', 'stomatologii', 'laboratoare', 'veterinare'],
   salvate: ['favorite', 'recente'],
   natura: ['parcuri', 'zoo', 'botanice', 'stadioane', 'patinoare', 'baze_sportive', 'bazine'],
-  util: ['gari', 'metrou', 'autogari', 'piete'],
+  util: ['gari', 'metrou', 'autogari', 'piete', 'cu_stiati', 'cu_curiozitati', 'cu_descopera'],
 };
 
 /* ---------- traduceri ---------- */
@@ -330,7 +335,7 @@ const I18N = {
     c: {scoli: 'Școli', licee: 'Licee', gradinite: 'Grădinițe', facultati: 'Facultăți', muzee: 'Muzee', teatre: 'Teatre',
         case_cultura: 'Case cultură', biblioteci: 'Biblioteci', farmacii: 'Farmacii', spitale: 'Spitale', policlinici: 'Policlinici',
         laboratoare: 'Laboratoare', stadioane: 'Stadioane', patinoare: 'Patinoare', baze_sportive: 'Baze sportive', bazine: 'Baze înot',
-        partii: 'Pârtii schi', parcuri: 'Parcuri', zoo: 'Zoo', botanice: 'Grădini botanice', piscicole: 'Baze piscicole', urgente: 'Urgențe', stomatologii: 'Stomatologii', veterinare: 'Cabinete veterinare', joaca: 'Locuri de joacă', lacuri: 'Lacuri', cascade: 'Cascade', pesteri: 'Peșteri', gari: 'Gări', metrou: 'Metrou', autogari: 'Autogări', piete: 'Piețe', favorite: 'Favorite', recente: 'Recente'},
+        partii: 'Pârtii schi', parcuri: 'Parcuri', zoo: 'Zoo', botanice: 'Grădini botanice', piscicole: 'Baze piscicole', urgente: 'Urgențe', stomatologii: 'Stomatologii', veterinare: 'Cabinete veterinare', joaca: 'Locuri de joacă', lacuri: 'Lacuri', cascade: 'Cascade', pesteri: 'Peșteri', gari: 'Gări', metrou: 'Metrou', autogari: 'Autogări', piete: 'Piețe', cu_stiati: 'Știați că', cu_curiozitati: 'Curiozități', cu_descopera: 'Descoperă', favorite: 'Favorite', recente: 'Recente'},
     route: 'Orientare', site: 'Site oficial', h_info: 'Informații', wiki: 'Wikipedia',
     all_counties: 'Toate județele', all_cities: 'Toate localitățile', near_me: 'Lângă mine', near_on: 'Lângă mine ✓',
     near_wait: 'Se caută locația…', near_ok: 'Ordonate după distanță', near_err: 'Locația nu este disponibilă (permisiune sau GPS).',
@@ -359,7 +364,7 @@ const I18N = {
     c: {scoli: 'Schools', licee: 'High schools', gradinite: 'Kindergartens', facultati: 'Universities', muzee: 'Museums', teatre: 'Theatres / Opera',
         case_cultura: 'Culture houses', biblioteci: 'Libraries', farmacii: 'Pharmacies', spitale: 'Hospitals', policlinici: 'Clinics',
         laboratoare: 'Laboratories', stadioane: 'Stadiums', patinoare: 'Ice rinks', baze_sportive: 'Sports centres', bazine: 'Swimming pools',
-        partii: 'Ski slopes', parcuri: 'Parks', zoo: 'Zoos', botanice: 'Botanical gardens', piscicole: 'Fishing lakes', urgente: 'Emergency / A&E', stomatologii: 'Dentists', veterinare: 'Vets', joaca: 'Playgrounds', lacuri: 'Lakes', cascade: 'Waterfalls', pesteri: 'Caves', gari: 'Train stations', metrou: 'Metro', autogari: 'Bus stations', piete: 'Food markets', favorite: 'Favourites', recente: 'Recent'},
+        partii: 'Ski slopes', parcuri: 'Parks', zoo: 'Zoos', botanice: 'Botanical gardens', piscicole: 'Fishing lakes', urgente: 'Emergency / A&E', stomatologii: 'Dentists', veterinare: 'Vets', joaca: 'Playgrounds', lacuri: 'Lakes', cascade: 'Waterfalls', pesteri: 'Caves', gari: 'Train stations', metrou: 'Metro', autogari: 'Bus stations', piete: 'Food markets', cu_stiati: 'Did you know', cu_curiozitati: 'Curiosities', cu_descopera: 'Discover', favorite: 'Favourites', recente: 'Recent'},
     route: 'Directions', site: 'Official website', h_info: 'About', wiki: 'Wikipedia',
     all_counties: 'All counties', all_cities: 'All localities', near_me: 'Near me', near_on: 'Near me ✓',
     near_wait: 'Finding your location…', near_ok: 'Sorted by distance', near_err: 'Location not available (permission or GPS).',
@@ -388,7 +393,7 @@ const I18N = {
     c: {scoli: 'Écoles', licee: 'Lycées / Collèges', gradinite: 'Maternelles', facultati: 'Facultés', muzee: 'Musées', teatre: 'Théâtres / Opéras',
         case_cultura: 'Maisons de la culture', biblioteci: 'Bibliothèques', farmacii: 'Pharmacies', spitale: 'Hôpitaux', policlinici: 'Polycliniques',
         laboratoare: 'Laboratoires', stadioane: 'Stades', patinoare: 'Patinoires', baze_sportive: 'Centres sportifs', bazine: 'Piscines',
-        partii: 'Pistes de ski', parcuri: 'Parcs', zoo: 'Zoos', botanice: 'Jardins botaniques', piscicole: 'Étangs de pêche', urgente: 'Urgences', stomatologii: 'Dentistes', veterinare: 'Vétérinaires', joaca: 'Aires de jeux', lacuri: 'Lacs', cascade: 'Cascades', pesteri: 'Grottes', gari: 'Gares', metrou: 'Métro', autogari: 'Gares routières', piete: 'Marchés', favorite: 'Favoris', recente: 'Récents'},
+        partii: 'Pistes de ski', parcuri: 'Parcs', zoo: 'Zoos', botanice: 'Jardins botaniques', piscicole: 'Étangs de pêche', urgente: 'Urgences', stomatologii: 'Dentistes', veterinare: 'Vétérinaires', joaca: 'Aires de jeux', lacuri: 'Lacs', cascade: 'Cascades', pesteri: 'Grottes', gari: 'Gares', metrou: 'Métro', autogari: 'Gares routières', piete: 'Marchés', cu_stiati: 'Le saviez-vous', cu_curiozitati: 'Curiosités', cu_descopera: 'Découvrir', favorite: 'Favoris', recente: 'Récents'},
     route: 'Itinéraire', site: 'Site officiel', h_info: 'À propos', wiki: 'Wikipédia',
     all_counties: 'Tous les départements', all_cities: 'Toutes les localités', near_me: 'Près de moi', near_on: 'Près de moi ✓',
     near_wait: 'Recherche de la position…', near_ok: 'Triés par distance', near_err: 'Position indisponible (autorisation ou GPS).',
@@ -417,7 +422,7 @@ const I18N = {
     c: {scoli: 'Schulen', licee: 'Gymnasien / Kollegs', gradinite: 'Kindergärten', facultati: 'Fakultäten', muzee: 'Museen', teatre: 'Theater / Oper',
         case_cultura: 'Kulturhäuser', biblioteci: 'Bibliotheken', farmacii: 'Apotheken', spitale: 'Krankenhäuser', policlinici: 'Polikliniken',
         laboratoare: 'Labore', stadioane: 'Stadien', patinoare: 'Eisbahnen', baze_sportive: 'Sportzentren', bazine: 'Schwimmbäder',
-        partii: 'Skipisten', parcuri: 'Parks', zoo: 'Zoos', botanice: 'Botanische Gärten', piscicole: 'Angelseen', urgente: 'Notaufnahme', stomatologii: 'Zahnärzte', veterinare: 'Tierärzte', joaca: 'Spielplätze', lacuri: 'Seen', cascade: 'Wasserfälle', pesteri: 'Höhlen', gari: 'Bahnhöfe', metrou: 'U-Bahn', autogari: 'Busbahnhöfe', piete: 'Märkte', favorite: 'Favoriten', recente: 'Zuletzt angesehen'},
+        partii: 'Skipisten', parcuri: 'Parks', zoo: 'Zoos', botanice: 'Botanische Gärten', piscicole: 'Angelseen', urgente: 'Notaufnahme', stomatologii: 'Zahnärzte', veterinare: 'Tierärzte', joaca: 'Spielplätze', lacuri: 'Seen', cascade: 'Wasserfälle', pesteri: 'Höhlen', gari: 'Bahnhöfe', metrou: 'U-Bahn', autogari: 'Busbahnhöfe', piete: 'Märkte', cu_stiati: 'Wussten Sie', cu_curiozitati: 'Kuriositäten', cu_descopera: 'Entdecken', favorite: 'Favoriten', recente: 'Zuletzt angesehen'},
     route: 'Route', site: 'Offizielle Website', h_info: 'Info', wiki: 'Wikipedia',
     all_counties: 'Alle Kreise', all_cities: 'Alle Orte', near_me: 'In der Nähe', near_on: 'In der Nähe ✓',
     near_wait: 'Standort wird gesucht…', near_ok: 'Nach Entfernung sortiert', near_err: 'Standort nicht verfügbar (Berechtigung oder GPS).',
@@ -446,7 +451,7 @@ const I18N = {
     c: {scoli: 'Scuole', licee: 'Licei / Collegi', gradinite: 'Asili', facultati: 'Facoltà', muzee: 'Musei', teatre: 'Teatri / Opera',
         case_cultura: 'Case della cultura', biblioteci: 'Biblioteche', farmacii: 'Farmacie', spitale: 'Ospedali', policlinici: 'Poliambulatori',
         laboratoare: 'Laboratori', stadioane: 'Stadi', patinoare: 'Piste di pattinaggio', baze_sportive: 'Centri sportivi', bazine: 'Piscine',
-        partii: 'Piste da sci', parcuri: 'Parchi', zoo: 'Zoo', botanice: 'Orti botanici', piscicole: 'Laghi di pesca', urgente: 'Pronto soccorso', stomatologii: 'Dentisti', veterinare: 'Veterinari', joaca: 'Parchi giochi', lacuri: 'Laghi', cascade: 'Cascate', pesteri: 'Grotte', gari: 'Stazioni', metrou: 'Metro', autogari: 'Autostazioni', piete: 'Mercati', favorite: 'Preferiti', recente: 'Recenti'},
+        partii: 'Piste da sci', parcuri: 'Parchi', zoo: 'Zoo', botanice: 'Orti botanici', piscicole: 'Laghi di pesca', urgente: 'Pronto soccorso', stomatologii: 'Dentisti', veterinare: 'Veterinari', joaca: 'Parchi giochi', lacuri: 'Laghi', cascade: 'Cascate', pesteri: 'Grotte', gari: 'Stazioni', metrou: 'Metro', autogari: 'Autostazioni', piete: 'Mercati', cu_stiati: 'Lo sapevi', cu_curiozitati: 'Curiosità', cu_descopera: 'Scopri', favorite: 'Preferiti', recente: 'Recenti'},
     route: 'Indicazioni', site: 'Sito ufficiale', h_info: 'Informazioni', wiki: 'Wikipedia',
     all_counties: 'Tutti i distretti', all_cities: 'Tutte le località', near_me: 'Vicino a me', near_on: 'Vicino a me ✓',
     near_wait: 'Ricerca della posizione…', near_ok: 'Ordinati per distanza', near_err: 'Posizione non disponibile (permesso o GPS).',
@@ -828,8 +833,142 @@ $('#detail').addEventListener('click', e => {
 
 /* ---------- navigare: grupuri și categorii ---------- */
 // rânduri personalizate pentru subnav (altfel: implicit, câte 4 pe rând, cu împachetare automată)
-const SUBNAV_ROWS = {natura: [3, 4]};   // parcuri/zoo/botanice pe primul rând, stadioane/patinoare/baze sportive/bazine pe al doilea
+const SUBNAV_ROWS = {natura: [3, 4], util: [4, 3]};   // Utile: transport/piețe sus, Știați că / Curiozități / Descoperă jos   // parcuri/zoo/botanice pe primul rând, stadioane/patinoare/baze sportive/bazine pe al doilea
 const tabBtn = c => `<button class="tab" role="tab" data-cat="${c}" aria-selected="${c === S.cat}">${ICON[c]}<span>${esc(t('c')[c])}</span></button>`;
+/* CURIO:START — secțiunea „Știați că / Curiozități / Descoperă”; sursa comună: C:\claude.web\curio_component.js
+   (se copiază în aplicații cu python C:\claude.web\curio_sync.py). Datele: esense-apps/curiozitati/<app>.json, din Catalog_curiozitati.xlsx.
+   Tot ce vine de pe GitHub se afișează escapat; linkurile sunt acceptate doar https. */
+const CURIO = (() => {
+  const BASE = 'https://silviuinf.github.io/esense-apps/curiozitati/';
+  const L = {
+    ro: {stiati: 'Știați că', curiozitati: 'Curiozități', descopera: 'Descoperă', all_t: 'Toate țările', all_k: 'Toate categoriile',
+         search: 'Caută…', empty: 'Nimic de afișat pentru alegerea făcută.', loading: 'Se încarcă…', offline: 'Fără conexiune. Revino când ai internet.',
+         src: 'Sursa', note: '', n: (a, b) => `${a} din ${b}`},
+    en: {stiati: 'Did you know', curiozitati: 'Curiosities', descopera: 'Discover', all_t: 'All countries', all_k: 'All categories',
+         search: 'Search…', empty: 'Nothing to show for this selection.', loading: 'Loading…', offline: 'No connection. Come back when you are online.',
+         src: 'Source', note: 'Content available in Romanian.', n: (a, b) => `${a} of ${b}`},
+    fr: {stiati: 'Le saviez-vous', curiozitati: 'Curiosités', descopera: 'Découvrir', all_t: 'Tous les pays', all_k: 'Toutes les catégories',
+         search: 'Rechercher…', empty: 'Rien à afficher pour ce choix.', loading: 'Chargement…', offline: 'Pas de connexion. Revenez une fois en ligne.',
+         src: 'Source', note: 'Contenu disponible en roumain.', n: (a, b) => `${a} sur ${b}`},
+    de: {stiati: 'Wussten Sie', curiozitati: 'Kuriositäten', descopera: 'Entdecken', all_t: 'Alle Länder', all_k: 'Alle Kategorien',
+         search: 'Suchen…', empty: 'Für diese Auswahl gibt es nichts.', loading: 'Wird geladen…', offline: 'Keine Verbindung. Versuchen Sie es online erneut.',
+         src: 'Quelle', note: 'Inhalt auf Rumänisch verfügbar.', n: (a, b) => `${a} von ${b}`},
+    it: {stiati: 'Lo sapevi', curiozitati: 'Curiosità', descopera: 'Scopri', all_t: 'Tutti i paesi', all_k: 'Tutte le categorie',
+         search: 'Cerca…', empty: 'Niente da mostrare per questa scelta.', loading: 'Caricamento…', offline: 'Nessuna connessione. Torna quando sei online.',
+         src: 'Fonte', note: 'Contenuto disponibile in rumeno.', n: (a, b) => `${a} di ${b}`},
+  };
+  const INT = 'Internațional';
+  const esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const safe = u => /^https:\/\/[^\s<>"'`]+$/.test(u || '') ? u : '';
+  const norm = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const tr = lang => L[lang] || L.en;
+  const state = {};                 // filtrele alese, pe secțiune: {tara, cat, q}
+  let data = null, loading = null, app = '', tried = false;   // tried: descărcarea s-a terminat (cu sau fără succes)
+  const cacheKey = () => 'curio_' + app;
+
+  function css() {
+    if (document.getElementById('curio-css')) return;
+    const st = document.createElement('style'); st.id = 'curio-css';
+    st.textContent = `.cu-wrap{padding:10px 14px calc(96px + var(--ad-h,0px) + env(safe-area-inset-bottom))}
+.cu-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px}
+.cu-filters select,.cu-filters input{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text)}
+.cu-filters input{grid-column:1/-1}
+.cu-count{font-size:12px;color:var(--muted);margin:2px 2px 8px}
+.cu-list{list-style:none;margin:0;padding:0}
+.cu-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius,14px);padding:12px 14px;margin:0 0 10px;box-shadow:var(--shadow,none)}
+.cu-meta{font-size:11.5px;color:var(--muted);margin-bottom:3px}
+.cu-title{font-weight:700;line-height:1.3}
+.cu-text{margin:5px 0 0;line-height:1.45}
+.cu-stiati .cu-title::before{content:'💡 '}
+.cu-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:13px}
+.cu-links a{color:var(--accent-2,var(--accent,#2f6fd6));text-decoration:none;font-weight:600}
+.cu-descopera .cu-links a{border:1px solid var(--border);border-radius:999px;padding:5px 11px;background:var(--surface-2)}
+.cu-src{color:var(--muted)}
+.cu-empty{color:var(--muted);text-align:center;padding:24px 8px}
+.cu-note{font-size:12px;color:var(--muted);margin:0 2px 8px}
+.cu-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 4px}
+.cu-seg button{font:inherit;font-size:13px;font-weight:600;padding:8px 4px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cu-seg button[aria-selected="true"]{background:var(--ga,var(--accent,#2f6fd6));border-color:transparent;color:var(--on-ga,#fff)}
+.cu-scroll .cu-wrap{padding:8px 0 4px}
+.cu-scroll .cu-list{max-height:60vh;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}`;
+    document.head.appendChild(st);
+  }
+  function load() {
+    if (!data) { try { data = JSON.parse(localStorage.getItem(cacheKey()) || 'null'); } catch (e) {} }
+    if (!loading) loading = fetch(BASE + app + '.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).then(j => {
+      if (j && Array.isArray(j.items)) { data = j; try { localStorage.setItem(cacheKey(), JSON.stringify(j)); } catch (e) {} }
+      return data;
+    }).catch(() => data).finally(() => { tried = true; setTimeout(() => { loading = null; }, 60000); });
+    return loading;
+  }
+  const items = sec => (data && Array.isArray(data.items) ? data.items : []).filter(i => i && i.sec === sec);
+  function options(list, sel, all) {
+    return `<option value="">${esc(all)}</option>` + list.map(v => `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(v)}</option>`).join('');
+  }
+  function card(i, sec, t) {
+    const tara = (Array.isArray(i.tara) ? i.tara : []).filter(x => x !== INT).join(', ');
+    const meta = [i.cat, i.sub, tara].filter(Boolean).map(esc).join(' · ');
+    const links = (Array.isArray(i.links) ? i.links : []).filter(l => l && safe(l.url));
+    const lk = links.length ? `<div class="cu-links">${sec === 'descopera'
+      ? links.map(l => `<a href="${esc(safe(l.url))}" target="_blank" rel="noopener">${esc(l.name)} ↗</a>`).join('')
+      : `<span class="cu-src">${esc(t.src)}:</span> ` + links.map(l => `<a href="${esc(safe(l.url))}" target="_blank" rel="noopener">${esc(l.name)} ↗</a>`).join('')}</div>` : '';
+    return `<li class="cu-item cu-${esc(sec)}"><div class="cu-meta">${meta}</div><div class="cu-title">${esc(i.title)}</div>` +
+           (i.text ? `<div class="cu-text">${esc(i.text)}</div>` : '') + lk + '</li>';
+  }
+  function paint(el, sec, lang) {
+    const t = tr(lang), all = items(sec), f = state[sec] || (state[sec] = {tara: '', cat: '', q: ''});
+    const tari = [...new Set(all.flatMap(i => Array.isArray(i.tara) ? i.tara : []))]
+      .sort((a, b) => (a === 'România' ? -1 : b === 'România' ? 1 : a === INT ? 1 : b === INT ? -1 : a.localeCompare(b, 'ro')));
+    const cats = [...new Set(all.map(i => i.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ro'));
+    if (!tari.includes(f.tara)) f.tara = '';
+    if (!cats.includes(f.cat)) f.cat = '';
+    el.innerHTML = `<div class="cu-wrap">${t.note ? `<div class="cu-note">${esc(t.note)}</div>` : ''}<div class="cu-filters">
+      <select class="cu-tara" aria-label="${esc(t.all_t)}">${options(tari, f.tara, t.all_t)}</select>
+      <select class="cu-cat" aria-label="${esc(t.all_k)}">${options(cats, f.cat, t.all_k)}</select>
+      <input class="cu-q" type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}" value="${esc(f.q)}"></div>
+      <div class="cu-count"></div><ul class="cu-list"></ul></div>`;
+    const list = () => {
+      const words = norm(f.q).split(/\s+/).filter(Boolean);          // toate cuvintele, în orice ordine
+      const shown = all.filter(i => (!f.tara || (i.tara || []).includes(f.tara)) && (!f.cat || i.cat === f.cat) &&
+        (!words.length || (h => words.every(w => h.includes(w)))(norm([i.title, i.text, i.cat, i.sub, (i.tara || []).join(' '), (i.tags || []).join(' ')].join(' ')))));
+      el.querySelector('.cu-count').textContent = all.length ? t.n(shown.length, all.length) : '';
+      el.querySelector('.cu-list').innerHTML = shown.length ? shown.map(i => card(i, sec, t)).join('')
+        : `<li class="cu-empty">${esc(data ? t.empty : (tried || navigator.onLine === false ? t.offline : t.loading))}</li>`;
+    };
+    el.querySelector('.cu-tara').addEventListener('change', e => { f.tara = e.target.value; list(); });
+    el.querySelector('.cu-cat').addEventListener('change', e => { f.cat = e.target.value; list(); });
+    el.querySelector('.cu-q').addEventListener('input', e => { f.q = e.target.value; list(); });
+    list();
+  }
+  // show(element, 'eautosense' | 'edrinksense' | 'ediscoversense', 'stiati' | 'curiozitati' | 'descopera', limba)
+  function show(el, appKey, sec, lang) {
+    if (!el) return;
+    app = appKey; css();
+    if (!data) { try { data = JSON.parse(localStorage.getItem(cacheKey()) || 'null'); } catch (e) {} }
+    paint(el, sec, lang);
+    const had = data && data.version;
+    load().then(d => { if (el.isConnected && (!d || d.version !== had)) paint(el, sec, lang); });
+  }
+  // mount(element, app, limba, titlu): cele 3 secțiuni ca butoane-pastilă deasupra listei (ecranul Acasă din eDrinkSense);
+  // lista are derulare proprie, ca restul ecranului să rămână accesibil
+  let curSec = 'stiati';
+  function mount(el, appKey, lang, title) {
+    if (!el) return;
+    app = appKey; css();
+    const t = tr(lang);
+    el.innerHTML = (title ? `<div class="h-title"><span>${esc(title)}</span></div>` : '') +
+      `<div class="cu-seg" role="tablist">${['stiati', 'curiozitati', 'descopera'].map(k =>
+        `<button type="button" role="tab" data-sec="${k}" aria-selected="${k === curSec}">${esc(t[k])}</button>`).join('')}</div><div class="cu-box cu-scroll"></div>`;
+    el.querySelectorAll('.cu-seg button').forEach(b => b.addEventListener('click', () => {
+      curSec = b.dataset.sec;
+      el.querySelectorAll('.cu-seg button').forEach(x => x.setAttribute('aria-selected', x === b));
+      show(el.querySelector('.cu-box'), appKey, curSec, lang);
+    }));
+    show(el.querySelector('.cu-box'), appKey, curSec, lang);
+  }
+  return {show, mount, label: (sec, lang) => tr(lang)[sec] || sec};
+})();
+/* CURIO:END */
 function renderNav() {
   $('#groups').innerHTML = Object.keys(GROUPS).map(g =>
     `<button class="group${g === 'salvate' ? ' fab' : ''}" role="tab" data-group="${g}" aria-selected="${g === S.group}"><span class="gpill">${ICON[g]}</span><span>${esc(t('g')[g])}</span></button>`).join('');
@@ -848,6 +987,9 @@ async function show(group, cat) {
   $('#q').value = '';
   $('#list').scrollTop = 0;
   window.scrollTo(0, 0);
+  const curio = String(cat).startsWith('cu_');
+  $('#main').classList.toggle('curio-on', curio); $('#curio').hidden = !curio;
+  if (curio) { showDetail(); CURIO.show($('#curio'), 'ediscoversense', cat.slice(3), lang); return; }   // Știați că / Curiozități / Descoperă
   if (group === 'salvate') { fillSelects(); renderList(); showDetail(); relabelUpdated(); return; }
   if (!DATA[group]) {
     loadingMsg = t('loading'); renderList(); showDetail();
@@ -954,6 +1096,7 @@ function renderAll() {
   $('#footer').textContent = `eDiscoverSense @ ${APP_VERSION}`;
   $('#favShare').innerHTML = SHARE_ICON + `<span>${esc(t('fav_share'))}</span>`;
   renderNav(); relabelNear(); fillSelects(); renderList(); showDetail(); relabelUpdated();
+  if (String(S.cat).startsWith('cu_')) CURIO.show($('#curio'), 'ediscoversense', S.cat.slice(3), lang);
 }
 const langMenu = open => { $('#lang-menu').hidden = !open; $('#lang').setAttribute('aria-expanded', open); };
 $('#lang').addEventListener('click', e => { e.stopPropagation(); langMenu($('#lang-menu').hidden); });
