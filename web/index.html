@@ -871,23 +871,23 @@ const CURIO = (() => {
     const st = document.createElement('style'); st.id = 'curio-css';
     st.textContent = `.cu-wrap{padding:10px 14px calc(96px + var(--ad-h,0px) + env(safe-area-inset-bottom))}
 .cu-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px}
-.cu-filters select,.cu-filters input{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text)}
+.cu-filters select,.cu-filters input{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface,var(--panel,#fff));color:var(--text)}
 .cu-filters input{grid-column:1/-1}
 .cu-count{font-size:12px;color:var(--muted);margin:2px 2px 8px}
 .cu-list{list-style:none;margin:0;padding:0}
-.cu-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius,14px);padding:12px 14px;margin:0 0 10px;box-shadow:var(--shadow,none)}
+.cu-item{background:var(--surface,var(--panel,#fff));border:1px solid var(--border);border-radius:var(--radius,14px);padding:12px 14px;margin:0 0 10px;box-shadow:var(--shadow,none)}
 .cu-meta{font-size:11.5px;color:var(--muted);margin-bottom:3px}
 .cu-title{font-weight:700;line-height:1.3}
 .cu-text{margin:5px 0 0;line-height:1.45}
 .cu-stiati .cu-title::before{content:'💡 '}
 .cu-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:13px}
 .cu-links a{color:var(--accent-2,var(--accent,#2f6fd6));text-decoration:none;font-weight:600}
-.cu-descopera .cu-links a{border:1px solid var(--border);border-radius:999px;padding:5px 11px;background:var(--surface-2)}
+.cu-descopera .cu-links a{border:1px solid var(--border);border-radius:999px;padding:5px 11px;background:var(--surface-2,var(--bg,#f3f4f6))}
 .cu-src{color:var(--muted)}
 .cu-empty{color:var(--muted);text-align:center;padding:24px 8px}
 .cu-note{font-size:12px;color:var(--muted);margin:0 2px 8px}
 .cu-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 4px}
-.cu-seg button{font:inherit;font-size:13px;font-weight:600;padding:8px 4px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cu-seg button{font:inherit;font-size:13px;font-weight:600;padding:8px 4px;border-radius:999px;border:1px solid var(--border);background:var(--surface,var(--panel,#fff));color:var(--text);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cu-seg button[aria-selected="true"]{background:var(--ga,var(--accent,#2f6fd6));border-color:transparent;color:var(--on-ga,#fff)}
 .cu-scroll .cu-wrap{padding:8px 0 4px}
 .cu-scroll .cu-list{max-height:60vh;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}`;
@@ -952,12 +952,13 @@ const CURIO = (() => {
   // mount(element, app, limba, titlu): cele 3 secțiuni ca butoane-pastilă deasupra listei (ecranul Acasă din eDrinkSense);
   // lista are derulare proprie, ca restul ecranului să rămână accesibil
   let curSec = 'stiati';
-  function mount(el, appKey, lang, title) {
+  function mount(el, appKey, lang, title, secs = ['stiati', 'curiozitati', 'descopera']) {
+    if (!secs.includes(curSec)) curSec = secs[0];
     if (!el) return;
     app = appKey; css();
     const t = tr(lang);
     el.innerHTML = (title ? `<div class="h-title"><span>${esc(title)}</span></div>` : '') +
-      `<div class="cu-seg" role="tablist">${['stiati', 'curiozitati', 'descopera'].map(k =>
+      `<div class="cu-seg" role="tablist" style="grid-template-columns:repeat(${secs.length},minmax(0,1fr))">${secs.map(k =>
         `<button type="button" role="tab" data-sec="${k}" aria-selected="${k === curSec}">${esc(t[k])}</button>`).join('')}</div><div class="cu-box cu-scroll"></div>`;
     el.querySelectorAll('.cu-seg button').forEach(b => b.addEventListener('click', () => {
       curSec = b.dataset.sec;
